@@ -34,11 +34,11 @@ Ticked items work on the website. The others work in the API, and their pages ar
 - [x] Search and filter by origin, destination, transit mode or fare range
 
 **3. Live delay reports and commuter education**
-- [ ] Log traffic, queue and delay updates on a route
+- [x] Log traffic, queue and delay updates on a route
 - [x] View recent status updates
-- [ ] Safety and etiquette guide
-- [ ] Filter the guide
-- [ ] Bookmark guide entries
+- [x] Safety and etiquette guide
+- [x] Filter the guide
+- [x] Bookmark guide entries
 
 **4. Admin route verification and analytics**
 - [ ] Admin actions restricted to an admin role
