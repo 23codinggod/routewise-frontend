@@ -1,5 +1,5 @@
 import { navigate } from '../router.js';
-import { endSession, getUser, onSessionChange } from '../state/session.js';
+import { endSession, getUser, isAdmin, onSessionChange } from '../state/session.js';
 import { brand } from './brand.js';
 import { h } from './dom.js';
 import { icon } from './icon.js';
@@ -15,6 +15,7 @@ const MEMBER_LINKS = [
   { href: '#/saved', label: 'Saved routes' },
   { href: '#/contribute', label: 'Add a route' },
 ];
+const ADMIN_LINKS = [{ href: '#/admin', label: 'Admin' }];
 // The desktop bar has no room for these. The footer lists them too.
 const MENU_ONLY_LINKS = [
   { href: '#/bookmarks', label: 'My bookmarks' },
@@ -69,7 +70,7 @@ export function mountNav(header) {
 
   function showLinks() {
     const currentPath = location.hash.split('?')[0];
-    const barLinks = [...PUBLIC_LINKS, ...(getUser() ? MEMBER_LINKS : [])];
+    const barLinks = [...PUBLIC_LINKS, ...(getUser() ? MEMBER_LINKS : []), ...(isAdmin() ? ADMIN_LINKS : [])];
     const allLinks = [...barLinks, ...(getUser() ? MENU_ONLY_LINKS : [])];
     const link = ({ href, label }, ...extra) =>
       h('a', { href, 'aria-current': href === currentPath && 'page' }, label, ...extra);

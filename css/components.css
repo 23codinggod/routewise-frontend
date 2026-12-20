@@ -25,6 +25,10 @@
 .button[disabled] { opacity: 0.6; cursor: progress; }
 .button--primary { background: var(--strong); color: var(--on-strong); }
 @media (hover: hover) { .button--primary:hover { background: var(--strong-hover); } }
+.button--danger { background: var(--signal-soft); color: var(--signal); }
+@media (hover: hover) { .button--danger:hover { background: var(--signal); color: var(--page); } }
+.button--on-yellow { background: var(--on-yellow); color: var(--yellow); }
+@media (hover: hover) { .button--on-yellow:hover { background: #34342f; } }
 .button--large { min-height: 58px; padding: 0 var(--space-6); font-size: 1.125rem; }
 .button--wide { width: 100%; }
 
@@ -158,6 +162,21 @@ select.input { appearance: none; padding-right: 44px; text-overflow: ellipsis; }
 }
 .badge--yellow { background: var(--yellow); color: var(--on-yellow); }
 .badge--signal { background: var(--signal-soft); color: var(--signal); }
+
+/* Asks before something is deleted */
+.confirm {
+  width: min(480px, 100% - 2 * var(--page-gutter));
+  margin: auto;
+  padding: clamp(24px, 5vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--card);
+  color: var(--text);
+}
+.confirm[open] { display: grid; gap: var(--space-4); }
+.confirm::backdrop { background: rgb(0 0 0 / 0.55); }
+.confirm h2 { font-size: var(--text-heading); line-height: 1.15; overflow-wrap: anywhere; }
+.confirm [role="alert"]:empty { display: none; }
 
 /* Status messages */
 .status-panel {

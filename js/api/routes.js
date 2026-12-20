@@ -6,13 +6,13 @@ const KEEP_FOR_MS = 5 * 60_000;
 const recentSearches = new Map();
 let areas = null;
 
-async function fetchEveryPage(filters) {
+export async function fetchEveryPage(path, filters) {
   const routes = [];
   let total;
   let page = 1;
   do {
     const query = new URLSearchParams({ ...filters, page, limit: PAGE_SIZE });
-    const result = await request('GET', `/routes?${query}`);
+    const result = await request('GET', `${path}?${query}`);
     routes.push(...result.routes);
     total = result.total;
     page += 1;
@@ -27,7 +27,7 @@ export function searchRoutes(filters = {}) {
   const recent = recentSearches.get(key);
   if (recent && Date.now() - recent.time < KEEP_FOR_MS) return recent.routes;
 
-  const routes = fetchEveryPage(filters);
+  const routes = fetchEveryPage('/routes', filters);
   recentSearches.set(key, { routes, time: Date.now() });
   routes.catch(() => recentSearches.delete(key));
   return routes;
@@ -45,4 +45,9 @@ export function getAreas() {
   areas ??= request('GET', '/areas').then((result) => result.areas);
   areas.catch(() => { areas = null; });
   return areas;
+}
+
+export function forgetRoutes() {
+  recentSearches.clear();
+  areas = null;
 }

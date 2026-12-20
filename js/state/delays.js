@@ -34,6 +34,10 @@ export async function loadDelays() {
 
 export async function reportDelay(routeId, details) {
   const report = await postReport(routeId, details);
-  recent = null;
+  forgetDelays();
   return report;
+}
+
+export function forgetDelays() {
+  recent = null;
 }

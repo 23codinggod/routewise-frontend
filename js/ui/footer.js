@@ -1,4 +1,4 @@
-import { getUser, onSessionChange } from '../state/session.js';
+import { getUser, isAdmin, onSessionChange } from '../state/session.js';
 import { brand } from './brand.js';
 import { h } from './dom.js';
 
@@ -21,7 +21,12 @@ export function mountFooter(footer) {
         ['#/saved', 'Saved routes'],
       ]),
       linkGroup('Account', getUser()
-        ? [['#/profile', 'Profile'], ['#/bookmarks', 'My bookmarks'], ['#/contributions', 'My contributions']]
+        ? [
+          ['#/profile', 'Profile'],
+          ['#/bookmarks', 'My bookmarks'],
+          ['#/contributions', 'My contributions'],
+          ...(isAdmin() ? [['#/admin', 'Admin']] : []),
+        ]
         : [['#/login', 'Log in'], ['#/register', 'Create account']]),
     );
   }

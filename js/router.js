@@ -1,4 +1,4 @@
-import { getUser, hasSessionRunOut } from './state/session.js';
+import { getUser, hasSessionRunOut, isAdmin } from './state/session.js';
 
 const ROUTES = [
   { path: /^\/$/, load: () => import('./pages/landing.js') },
@@ -14,8 +14,13 @@ const ROUTES = [
   { path: /^\/saved$/, load: () => import('./pages/saved.js'), needsLogin: true },
   { path: /^\/contribute$/, load: () => import('./pages/contribute.js'), needsLogin: true },
   { path: /^\/contributions$/, load: () => import('./pages/contributions.js'), needsLogin: true },
+  { path: /^\/admin$/, load: () => import('./pages/admin/overview.js'), needsAdmin: true },
+  { path: /^\/admin\/routes$/, load: () => import('./pages/admin/routes.js'), needsAdmin: true },
+  { path: /^\/admin\/reports$/, load: () => import('./pages/admin/reports.js'), needsAdmin: true },
+  { path: /^\/admin\/guide$/, load: () => import('./pages/admin/guide.js'), needsAdmin: true },
 ];
 const NOT_FOUND = { load: () => import('./pages/notFound.js') };
+const ADMINS_ONLY = { load: () => import('./pages/adminsOnly.js') };
 
 const main = document.getElementById('main');
 let currentVisit = null;
@@ -58,7 +63,8 @@ async function showCurrentPage() {
   currentVisit = new AbortController();
   const { signal } = currentVisit;
 
-  const page = await route.load();
+  // This only decides what to show. The API checks the role again on every admin request.
+  const page = await (route.needsAdmin && !isAdmin() ? ADMINS_ONLY : route).load();
   if (signal.aborted) return;
 
   const { title, element } = page.render({ params, query, signal });

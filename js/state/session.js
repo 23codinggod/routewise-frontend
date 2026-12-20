@@ -51,6 +51,10 @@ export function getUser() {
   return session?.user;
 }
 
+export function isAdmin() {
+  return session?.user.role === 'admin';
+}
+
 // True when someone was logged in on this device, but the 7 days are over.
 export function hasSessionRunOut() {
   return hasRunOut;

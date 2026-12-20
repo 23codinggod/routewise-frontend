@@ -16,3 +16,7 @@ export function getGuide() {
   guide.catch(() => { guide = null; });
   return guide;
 }
+
+export function forgetGuide() {
+  guide = null;
+}

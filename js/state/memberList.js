@@ -33,6 +33,7 @@ export function createMemberList({ fetchItems, add, remove }) {
   return {
     load,
     setIncluded,
+    forget() { items = null; },
     onChange: (listener, signal) => changes.addEventListener('change', listener, { signal }),
   };
 }

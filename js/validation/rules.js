@@ -93,3 +93,28 @@ export const reportRules = {
   delayMinutes,
   note: (value) => (value.trim().length > 280 ? 'Notes can be at most 280 characters.' : undefined),
 };
+
+export const flagRules = {
+  reason(value) {
+    const reason = value.trim();
+    if (!reason) return 'Say why this report is inaccurate.';
+    if (reason.length > 280) return 'Reasons can be at most 280 characters.';
+    return undefined;
+  },
+};
+
+export const guideEntryRules = {
+  title(value) {
+    const title = value.trim();
+    if (!title) return 'Enter a title.';
+    if (title.length > 120) return 'Titles can be at most 120 characters.';
+    return undefined;
+  },
+  categorySlug: (value) => (value ? undefined : 'Choose a category.'),
+  body(value) {
+    const advice = value.trim();
+    if (!advice) return 'Write the advice.';
+    if (advice.length > 5000) return 'Advice can be at most 5000 characters.';
+    return undefined;
+  },
+};
