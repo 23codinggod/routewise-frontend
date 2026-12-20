@@ -38,7 +38,7 @@ export function mountFooter(footer) {
         h('p', {}, 'Fares are typical amounts, not official prices. Confirm with the mate or driver before you board.')),
       links),
     h('p', { class: 'site-footer__legal' },
-      'Made for CS3139 Web Technologies at Academic City University.')));
+      'Made by Daniel Nana Kwadwo Baah')));
 
   onSessionChange(showLinks);
   showLinks();
