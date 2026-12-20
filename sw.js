@@ -1,14 +1,15 @@
 // Keeps the safety guide readable offline. The network always comes first: the stored copy is used
 // only when a request fails, so nobody who is online gets an old page.
 
+import { API_BASE_URL } from './js/config.js';
+
 // The deploy workflow puts the commit id here.
 const VERSION = 'local';
 const FILE_CACHE = `routewise-files-${VERSION}`;
 const GUIDE_CACHE = 'routewise-guide';
 
 // Nothing personal is ever stored: no accounts, saved routes or bookmarks, and no delay reports.
-const API = new URL(location.href).searchParams.get('api');
-const GUIDE_ADDRESSES = [`${API}/guide/categories`, `${API}/guide/entries`];
+const GUIDE_ADDRESSES = [`${API_BASE_URL}/guide/categories`, `${API_BASE_URL}/guide/entries`];
 
 const FILES = [
   './',
@@ -81,6 +82,7 @@ const FILES = [
   'js/ui/guideCard.js',
   'js/ui/icon.js',
   'js/ui/loadInto.js',
+  'js/ui/memberCards.js',
   'js/ui/memberToggle.js',
   'js/ui/nav.js',
   'js/ui/photoSlot.js',

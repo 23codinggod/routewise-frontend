@@ -44,3 +44,16 @@ test('only site files and the public guide are stored', async ({ page }) => {
   expect(stored.filter((url) => !url.startsWith(origin)).map((url) => new URL(url).pathname).sort())
     .toEqual(['/api/guide/categories', '/api/guide/entries']);
 });
+
+test('blocking the API does not block the offline script', async ({ page, context }) => {
+  // The message this once caused: "An unknown error occurred when fetching the script."
+  const scriptErrors = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error' && message.text().includes('script')) scriptErrors.push(message.text());
+  });
+  await context.route(/localhost(:|%3A)3000/, (route) => route.abort());
+  await page.goto('');
+  await expect.poll(() => page.evaluate(async () =>
+    (await navigator.serviceWorker.getRegistration())?.active?.state), { timeout: 30_000 }).toBe('activated');
+  expect(scriptErrors).toEqual([]);
+});
