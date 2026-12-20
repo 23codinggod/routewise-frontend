@@ -67,11 +67,11 @@ On `localhost` the site uses an API at `http://localhost:3000`, so start the bac
 The browser tests start a real copy of the backend on its **test** database, so clone both repositories into the same folder and set `TEST_DATABASE_URL` in `routewise-backend/.env`. Stop any backend that is already using port 3000.
 
 ```bash
-npx playwright install chromium
+npx playwright install chromium webkit
 npm test
 ```
 
-Each test runs at phone, tablet and desktop size, in light and dark. To save a picture of every page into `screenshots/`, run `npx playwright test screenshots`.
+Each test runs as an iPhone (WebKit, the engine of every iPhone browser), an Android phone, a tablet and a desktop, in light and dark. For one of them, run `npx playwright test --project=iphone-light`. To save a picture of every page into `screenshots/`, run `npx playwright test screenshots`.
 
 ## Add your own photos
 
@@ -111,6 +111,7 @@ The text that describes each photo to blind visitors is the `alt` value next to 
 |---|---|---|
 | Claude Code (Claude Opus 5.5) | Proposed the visual directions and planned the website | Chose the ticket design with the transit diagram as its centrepiece. Set the font, palette and design rules. Reviewed and approved the plan |
 | Claude Code (Claude Opus 5.5) | Wrote the design system, page shell, landing page, diagram and map | _Student to fill in_ |
+| Claude Code (Claude Opus 5.5) | Fixed the iPhone icons, added iPhone tests, and polished the first load, diagram and map | Found the broken icons on a real iPhone, named the likely cause, and listed the polish to be done |
 | Claude Code (Claude Opus 5.5) | Wrote the account, directory, saved route and contribution pages | _Student to fill in_ |
 | Claude Code (Claude Opus 5.5) | Wrote the browser tests and the deploy workflow | _Student to fill in_ |
 
