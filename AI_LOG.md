@@ -83,3 +83,7 @@ A running record of what AI tools did in this repository. Sessions 1 to 3 built 
 **Still to be checked by the student**
 - The wording of the form and the guide pages.
 - The offline guide on a real phone: open the site once, switch on flight mode, then open the guide.
+
+**Fixes after the student's check of the live site**
+- The student saw a console error about fetching a script on every page. The address of `sw.js` contained the API address as a parameter, so anything that blocks or filters the API address also blocked this file. `sw.js` is now a module that reads the address from `js/config.js`, and its own address is plain. Claude could only reproduce the error by blocking requests like this, not in an ordinary browser.
+- The student found that a route removed on the Saved page stayed visible until a reload. `ui/memberCards.js` now takes the card away at once, for saved routes and bookmarks.
