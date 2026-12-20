@@ -71,6 +71,8 @@ npx playwright install chromium webkit
 npm test
 ```
 
+This runs the tests in two parts. The tests that approve routes, flag reports and edit the guide go last, because other tests count what is on the site.
+
 The tests serve the site on port 5600, so `npm start` or an editor's own server on port 5500 can keep running. Each test runs as an iPhone (WebKit, the engine of every iPhone browser), an Android phone, a tablet and a desktop, in light and dark. For one of them, run `npx playwright test --project=iphone-light`. To save a picture of every page into `screenshots/`, run `npx playwright test screenshots`.
 
 ## Add your own photos
@@ -115,6 +117,7 @@ The text that describes each photo to blind visitors is the `alt` value next to 
 | Claude Code (Claude Opus 5.5) | Fixed the iPhone icons, added iPhone tests, and polished the first load, diagram and map | Found the broken icons on a real iPhone, named the likely cause, and listed the polish to be done |
 | Claude Code (Claude Opus 5.5) | Wrote the account, directory, saved route and contribution pages | _Student to fill in_ |
 | Claude Code (Claude Opus 5.5) | Wrote the delay report form, Live delays page, safety guide, bookmarks and offline guide | Wrote the brief, chose the layout of both pages and the red badge on tickets, and approved the plan. _Student to add what they checked_ |
+| Claude Code (Claude Opus 5.5) | Wrote the admin pages: access, overview with the hour chart, checking routes and reports, and the guide editor | Wrote the brief, chose the design, kept flagged reports hidden, and approved the plan. _Student to add what they checked_ |
 | Claude Code (Claude Opus 5.5) | Wrote the browser tests and the deploy workflow | _Student to fill in_ |
 
 The session-by-session record is in [AI_LOG.md](AI_LOG.md).

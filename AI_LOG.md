@@ -87,3 +87,34 @@ A running record of what AI tools did in this repository. Sessions 1 to 3 built 
 **Fixes after the student's check of the live site**
 - The student saw a console error about fetching a script on every page. The address of `sw.js` contained the API address as a parameter, so anything that blocks or filters the API address also blocked this file. `sw.js` is now a module that reads the address from `js/config.js`, and its own address is plain. Claude could only reproduce the error by blocking requests like this, not in an ordinary browser.
 - The student found that a route removed on the Saved page stayed visible until a reload. `ui/memberCards.js` now takes the card away at once, for saved routes and bookmarks.
+
+## Session 7: admin pages (December 2026)
+
+**Tool:** Claude Code (Claude Opus 5.5)
+
+**What Claude did**
+- Read the admin API before planning, and listed what it does that the pages have to explain.
+- Planned and wrote the admin pages, the "Admins only" page, the links to them, and tests for each.
+- Moved the fields of the "Add a route" form into a shared file, so an admin edits a route under the same rules.
+- Found and fixed these problems while testing:
+  - Two edit forms open on one page gave their fields the same id, so a label could belong to the wrong field.
+  - The icon test misread a tick inside a round badge, because it took its background colour from outside the circle.
+  - On a phone, the Remove button dropped onto a row of its own.
+
+**How it works**
+- **Access.** `router.js` marks four addresses with `needsAdmin`. Anyone else gets `pages/adminsOnly.js`, and no admin request is sent. This only decides what to show. The API reads the role from the database on every admin request and answers 403 to everyone else. If that happens to someone whose role was removed, `api/admin.js` corrects the stored role and the same page appears.
+- **Overview.** `pages/admin/overview.js` shows one answer from `/admin/stats`. `ui/hourChart.js` draws 24 SVG bars. Each bar is as high as its share of the busiest hour. Pointing at an hour changes the sentence above the chart. The drawing is hidden from screen readers, which get the sentence and a real table with the same numbers.
+- **Checking routes and reports.** Both pages use `ui/reviewList.js`: a filter, a count, and 10 items at a time. After a decision, the item is drawn again with the API's answer. If it no longer fits the filter, it leaves the list and the focus moves to the next item.
+- **Editing a route.** `ui/routeForm.js` is the "Add a route" form with the current values filled in. The limits are in `validation/rules.js`, and the API checks them again.
+- **Flagging.** A flag needs a reason. The API hides a flagged report from the route page, Live delays and the red marks. The admin still sees it and can unflag it.
+- **Guide.** `pages/admin/guide.js` uses one form to add and to edit. The categories come from the API.
+- **Deleting.** `ui/confirmDialog.js` is a `<dialog>`, which keeps the focus inside and closes with Escape. It names the item, says what else is deleted, and starts on Cancel.
+- **No stale pages.** The site remembers routes, delays and the guide for a while, to send fewer requests. Every admin change clears what it affects, so the directory and the guide are right at once.
+
+**What the student decided**
+- Wrote the brief and the quality rules, and asked for a chart without a library.
+- Chose the "Inspector's desk" design, and to keep flagged reports hidden from commuters.
+- Reviewed and approved the plan.
+
+**Still to be checked by the student**
+- The wording of the admin pages and the confirm steps.
