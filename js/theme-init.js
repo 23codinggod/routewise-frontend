@@ -7,3 +7,6 @@ try {
 } catch {
   // Storage can be blocked. The page then follows the device theme.
 }
+
+// index.html holds two first views. Only the one that matches the address may flash by.
+document.documentElement.dataset.firstView = ['', '#', '#/'].includes(location.hash) ? 'landing' : 'page';

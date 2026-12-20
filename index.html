@@ -2,7 +2,7 @@
 <html lang="en-GH">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; connect-src https://routewise-backend-esdi.onrender.com http://localhost:3000; base-uri 'none'; form-action 'self'">
     <title>RouteWise: tro-tro, taxi and bus fares in Accra</title>
     <meta name="description" content="Look up tro-tro, shared taxi and bus fares in Accra, with travel times and peak-hour notes from commuters.">
@@ -21,12 +21,97 @@
     <link rel="stylesheet" href="css/network.css">
     <link rel="stylesheet" href="css/map.css">
     <script type="module" src="js/main.js"></script>
+    <!-- Fetched together. Without this the browser finds them one import at a time. -->
+    <link rel="modulepreload" href="js/router.js">
+    <link rel="modulepreload" href="js/state/session.js">
+    <link rel="modulepreload" href="js/ui/footer.js">
+    <link rel="modulepreload" href="js/ui/brand.js">
+    <link rel="modulepreload" href="js/ui/dom.js">
+    <link rel="modulepreload" href="js/ui/nav.js">
+    <link rel="modulepreload" href="js/ui/icon.js">
+    <link rel="modulepreload" href="js/ui/themeToggle.js">
+    <link rel="modulepreload" href="js/ui/toast.js">
+    <link rel="modulepreload" href="js/ui/wakingNotice.js">
+    <link rel="modulepreload" href="js/api/client.js">
+    <link rel="modulepreload" href="js/config.js">
+    <link rel="modulepreload" href="js/pages/landing.js">
+    <link rel="modulepreload" href="js/landing/features.js">
+    <link rel="modulepreload" href="js/ui/photoSlot.js">
+    <link rel="modulepreload" href="js/landing/fareFinder.js">
+    <link rel="modulepreload" href="js/api/routes.js">
+    <link rel="modulepreload" href="js/ui/format.js">
+    <link rel="modulepreload" href="js/ui/loadInto.js">
+    <link rel="modulepreload" href="js/ui/statusPanel.js">
+    <link rel="modulepreload" href="js/landing/hero.js">
+    <link rel="modulepreload" href="js/api/reports.js">
+    <link rel="modulepreload" href="js/ui/reportList.js">
+    <link rel="modulepreload" href="js/ui/skeleton.js">
+    <link rel="modulepreload" href="js/ui/ticket.js">
+    <link rel="modulepreload" href="js/ui/saveButton.js">
+    <link rel="modulepreload" href="js/state/savedRoutes.js">
+    <link rel="modulepreload" href="js/api/me.js">
+    <link rel="modulepreload" href="js/landing/journeySearch.js">
+    <link rel="modulepreload" href="js/ui/formField.js">
+    <link rel="modulepreload" href="js/landing/network.js">
+    <link rel="modulepreload" href="js/diagram/networkDiagram.js">
+    <link rel="modulepreload" href="js/diagram/animate.js">
+    <link rel="modulepreload" href="js/diagram/draw.js">
+    <link rel="modulepreload" href="js/diagram/layout.js">
+    <link rel="modulepreload" href="js/diagram/labels.js">
+    <link rel="modulepreload" href="js/diagram/stops.js">
+    <link rel="modulepreload" href="js/diagram/walks.js">
+    <link rel="modulepreload" href="js/diagram/usedSpace.js">
+    <link rel="modulepreload" href="js/landing/steps.js">
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header" id="site-header"></header>
+    <header class="site-header" id="site-header">
+      <div class="container site-header__bar">
+        <a class="brand" href="#/"><img src="assets/favicon.svg" alt="" width="32" height="32">RouteWise</a>
+      </div>
+    </header>
     <div class="waking" id="waking-notice" role="status"></div>
     <main id="main" tabindex="-1">
+      <!-- Shown until the scripts have loaded. js/theme-init.js chooses which of the two. -->
+      <div class="first-view first-view--landing">
+        <section class="hero">
+          <div class="container hero__text">
+            <h1 class="hero__headline">Know the fare <span class="headline-muted">before you board.</span></h1>
+            <div class="hero__side">
+              <p class="lead">Usual fares, travel times and peak-hour delays for <span class="nowrap">tro-tro</span>, shared taxi and bus routes across Accra.</p>
+              <div class="button-row">
+                <a class="button button--primary button--large" href="#/routes">Find a route</a>
+                <a class="button button--large" href="#/register">Create an account</a>
+              </div>
+            </div>
+          </div>
+          <div class="hero__panel-edge">
+            <div class="container">
+              <div class="preview" aria-hidden="true">
+                <div class="preview__directory">
+                  <p class="preview__title">In the directory</p>
+                  <div class="preview__tickets">
+                    <div class="skeleton skeleton--ticket"></div>
+                    <div class="skeleton skeleton--ticket"></div>
+                    <div class="skeleton skeleton--ticket"></div>
+                    <div class="skeleton skeleton--ticket"></div>
+                  </div>
+                </div>
+                <div class="preview__reports">
+                  <p class="preview__title">Latest reports</p>
+                  <div class="skeleton skeleton--reports"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="first-view first-view--page" aria-hidden="true">
+        <div class="container page">
+          <div class="skeleton skeleton--title"></div>
+          <div class="skeleton skeleton--page"></div>
+        </div>
+      </div>
       <noscript>
         <p class="container no-script">RouteWise needs JavaScript to load routes and fares. Turn it on in your browser settings, then reload this page.</p>
       </noscript>

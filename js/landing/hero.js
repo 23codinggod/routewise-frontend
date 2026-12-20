@@ -51,7 +51,8 @@ export function hero(signal) {
     h('div', { class: 'hero__panel-edge' },
       h('div', { class: 'container' },
         h('div', { class: 'preview' },
-          h('section', {}, h('h2', { class: 'preview__title' }, 'In the directory'), tickets),
+          h('section', { class: 'preview__directory' },
+            h('h2', { class: 'preview__title' }, 'In the directory'), tickets),
           h('section', { class: 'preview__reports' },
             h('h2', { class: 'preview__title' }, 'Latest reports'), reports)))));
 }
