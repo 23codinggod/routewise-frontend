@@ -1,16 +1,26 @@
 // Problems that only show on a phone, above all on an iPhone.
-import { expect, logInAs, test } from './helpers.js';
+import { expect, logInAsAdmin, test } from './helpers.js';
 
 test.beforeEach(({ isMobile }) => {
   test.skip(!isMobile, 'Only for phones');
 });
 
+const FORM_BUTTONS = {
+  '#/profile': 'Edit profile',
+  '#/routes/1': 'Report a delay',
+  '#/admin/routes': /^Edit/,
+  '#/admin/reports': /^Flag as inaccurate/,
+  '#/admin/guide': 'Add an entry',
+};
+
 test('form fields are large enough that iOS does not zoom in on them', async ({ page }) => {
-  await logInAs(page);
-  for (const address of ['#/', '#/routes', '#/profile', '#/contribute', '#/delays', '#/guide', '#/routes/1']) {
+  test.slow();
+  await logInAsAdmin(page);
+  for (const address of ['#/', '#/routes', '#/profile', '#/contribute', '#/delays', '#/guide', '#/routes/1',
+    '#/admin/routes', '#/admin/reports', '#/admin/guide']) {
     await page.goto(address);
-    if (address === '#/profile') await page.getByRole('button', { name: 'Edit profile' }).click();
-    if (address === '#/routes/1') await page.getByRole('button', { name: 'Report a delay' }).click();
+    const button = FORM_BUTTONS[address];
+    if (button) await page.getByRole('button', { name: button }).first().click();
     await page.waitForLoadState('networkidle');
     const fields = page.locator('input:not([type=radio], [type=checkbox], [type=range]), select, textarea');
     const findSmallest = () => fields.evaluateAll((elements) => (elements.length === 0 ? 0

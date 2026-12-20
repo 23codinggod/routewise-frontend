@@ -1,4 +1,4 @@
-import { expect, logInAs, test } from './helpers.js';
+import { expect, logInAs, logInAsAdmin, test } from './helpers.js';
 
 // Outline icons cover between a few and about a third of their square. A shape that lost its
 // outline covers nothing, and one that lost "fill: none" covers far more.
@@ -16,8 +16,10 @@ async function measureInk(page, icon) {
     const context = canvas.getContext('2d');
     context.drawImage(image, 0, 0);
     const pixels = context.getImageData(0, 0, image.width, image.height).data;
-    const isInk = (i) => Math.hypot(
-      pixels[i] - pixels[0], pixels[i + 1] - pixels[1], pixels[i + 2] - pixels[2]) > 90;
+    // A little way in, because the very corner can lie outside a round button.
+    const ground = 4 * (Math.round(image.height * 0.08) * image.width + Math.round(image.width * 0.08));
+    const isInk = (i) => Math.hypot(pixels[i] - pixels[ground], pixels[i + 1] - pixels[ground + 1],
+      pixels[i + 2] - pixels[ground + 2]) > 90;
     let ink = 0;
     for (let i = 0; i < pixels.length; i += 4) if (isInk(i)) ink += 1;
     return ink / (pixels.length / 4);
@@ -52,6 +54,15 @@ for (const address of ['#/', '#/login', '#/routes', '#/routes/1', '#/delays', '#
 for (const address of ['#/routes', '#/saved', '#/contribute', '#/contributions', '#/guide', '#/guide/9', '#/bookmarks']) {
   test(`every icon on ${address} is drawn when logged in`, async ({ page }) => {
     await logInAs(page);
+    await page.goto(address);
+    await page.waitForLoadState('networkidle');
+    expect(await findBrokenIcons(page)).toEqual([]);
+  });
+}
+
+for (const address of ['#/admin/routes?status=all', '#/admin/reports', '#/admin/guide']) {
+  test(`every icon on ${address} is drawn for an admin`, async ({ page }) => {
+    await logInAsAdmin(page);
     await page.goto(address);
     await page.waitForLoadState('networkidle');
     expect(await findBrokenIcons(page)).toEqual([]);

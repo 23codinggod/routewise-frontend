@@ -1,9 +1,10 @@
-import { expect, expectAccessible, expectNoSidewaysScroll, logInAs, test } from './helpers.js';
+import { expect, expectAccessible, expectNoSidewaysScroll, logInAs, logInAsAdmin, test } from './helpers.js';
 
 const PAGES = ['#/', '#/login', '#/register', '#/routes', '#/routes?origin=nowhere', '#/routes/1', '#/delays',
   '#/delays?type=queue&route=1', '#/guide', '#/guide?search=helicopter', '#/guide/8', '#/guide/999', '#/nowhere'];
 const MEMBER_PAGES = ['#/', '#/routes', '#/routes/1', '#/profile', '#/saved', '#/contribute', '#/contributions',
-  '#/guide', '#/guide/9', '#/bookmarks'];
+  '#/guide', '#/guide/9', '#/bookmarks', '#/admin'];
+const ADMIN_PAGES = ['#/admin', '#/admin/routes', '#/admin/routes?status=all', '#/admin/reports', '#/admin/guide'];
 const CONTROLS = 'button, input, select, textarea, summary, nav a, a.button, .back-link, .site-footer a, .guide-entry__more a';
 
 // Links inside a sentence are allowed to be smaller, so only controls that stand alone are listed.
@@ -42,6 +43,37 @@ for (const address of MEMBER_PAGES) {
     await checkPage(page, address);
   });
 }
+
+for (const address of ADMIN_PAGES) {
+  test(`${address} is accessible and fits the screen for an admin`, async ({ page }) => {
+    await logInAsAdmin(page);
+    await checkPage(page, address);
+  });
+}
+
+test('the admin forms, the confirm step and the chart table are accessible and fit the screen', async ({ page }) => {
+  test.slow();
+  await logInAsAdmin(page);
+  await page.goto('#/admin/routes?status=approved');
+  await page.getByRole('button', { name: /^Edit/ }).first().click();
+  await checkWhatIsShown(page);
+  await page.getByRole('button', { name: /^Remove/ }).first().click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await checkWhatIsShown(page);
+
+  await page.goto('#/admin/reports');
+  await page.getByRole('button', { name: /^Flag as inaccurate/ }).first().click();
+  await checkWhatIsShown(page);
+
+  await page.goto('#/admin/guide');
+  await page.getByRole('button', { name: 'Add an entry' }).click();
+  await page.getByRole('button', { name: /^Edit/ }).first().click();
+  await checkWhatIsShown(page);
+
+  await page.goto('#/admin');
+  await page.getByText('Show as a table').click();
+  await checkWhatIsShown(page);
+});
 
 test('the theme button changes the colours and the choice is remembered', async ({ page, colorScheme }) => {
   const other = colorScheme === 'dark' ? 'light' : 'dark';
@@ -148,6 +180,20 @@ for (const width of [1039, 1040]) {
     await expectNoSidewaysScroll(page);
     const links = page.getByRole('navigation', { name: 'Main' }).getByRole('link');
     await expect(links).toHaveCount(width >= 1040 ? 5 : 0);
+    const heights = await links.evaluateAll((elements) => elements.map((element) => element.offsetHeight));
+    expect(heights.filter((height) => height > 44), 'links that wrap').toEqual([]);
+  });
+}
+
+for (const width of [1039, 1040]) {
+  test(`the header of an admin fits at ${width}px`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Only for screens that can have this width');
+    await logInAsAdmin(page);
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('#/admin/routes');
+    await expectNoSidewaysScroll(page);
+    const links = page.getByRole('navigation', { name: 'Main' }).getByRole('link');
+    await expect(links).toHaveCount(width >= 1040 ? 6 : 0);
     const heights = await links.evaluateAll((elements) => elements.map((element) => element.offsetHeight));
     expect(heights.filter((height) => height > 44), 'links that wrap').toEqual([]);
   });

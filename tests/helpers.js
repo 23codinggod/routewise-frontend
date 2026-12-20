@@ -3,8 +3,9 @@ import { test as base, expect } from '@playwright/test';
 
 export { expect };
 
-const API = 'http://localhost:3000/api';
+export const API = 'http://localhost:3000/api';
 const DEMO_LOGIN = { email: 'testuser@example.com', password: 'password123' };
+const ADMIN_LOGIN = { email: 'admin@example.com', password: 'admin12345' };
 
 const EMPTY_TILE = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
@@ -44,6 +45,10 @@ export async function logInAs(page, account = DEMO_LOGIN) {
     localStorage.setItem('routewise-session', session);
   }, JSON.stringify({ token, user }));
   return token;
+}
+
+export function logInAsAdmin(page) {
+  return logInAs(page, ADMIN_LOGIN);
 }
 
 export async function createCommuter(page) {

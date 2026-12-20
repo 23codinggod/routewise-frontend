@@ -1,5 +1,5 @@
 // Saves a picture of every page for a person to look at: npx playwright test screenshots
-import { logInAs, test } from './helpers.js';
+import { logInAs, logInAsAdmin, test } from './helpers.js';
 
 test.use({ realMap: true });
 
@@ -32,8 +32,21 @@ const MEMBER_PAGES = {
   contribute: '#/contribute',
   contributions: '#/contributions',
 };
+const ADMIN_PAGES = {
+  'admin-overview': { address: '#/admin' },
+  'admin-overview-table': { address: '#/admin', press: 'Show as a table' },
+  'admin-routes': { address: '#/admin/routes' },
+  'admin-routes-all': { address: '#/admin/routes?status=all' },
+  'admin-routes-edit': { address: '#/admin/routes', press: 'Edit' },
+  'admin-routes-remove': { address: '#/admin/routes', press: 'Remove' },
+  'admin-reports': { address: '#/admin/reports' },
+  'admin-reports-flag': { address: '#/admin/reports', press: 'Flag as inaccurate' },
+  'admin-reports-empty': { address: '#/admin/reports?flagged=true' },
+  'admin-guide': { address: '#/admin/guide' },
+  'admin-guide-add': { address: '#/admin/guide', press: 'Add an entry' },
+};
 
-async function takeScreenshot(page, name, address, project) {
+async function takeScreenshot(page, name, address, project, press) {
   await page.goto(address);
   await page.waitForLoadState('networkidle');
   // Scrolling through the page starts everything that waits until it is seen.
@@ -44,6 +57,7 @@ async function takeScreenshot(page, name, address, project) {
     }
     window.scrollTo(0, 0);
   });
+  if (press) await page.getByText(press, { exact: true }).first().click();
   await page.waitForTimeout(700);
   await page.screenshot({ path: `screenshots/${project}/${name}.png`, fullPage: true });
 }
@@ -58,5 +72,17 @@ for (const [name, address] of Object.entries(MEMBER_PAGES)) {
   test(`screenshot of ${name}`, async ({ page }, { project }) => {
     await logInAs(page);
     await takeScreenshot(page, name, address, project.name);
+  });
+}
+
+test('screenshot of admins-only', async ({ page }, { project }) => {
+  await logInAs(page);
+  await takeScreenshot(page, 'admins-only', '#/admin', project.name);
+});
+
+for (const [name, { address, press }] of Object.entries(ADMIN_PAGES)) {
+  test(`screenshot of ${name}`, async ({ page }, { project }) => {
+    await logInAsAdmin(page);
+    await takeScreenshot(page, name, address, project.name, press);
   });
 }
