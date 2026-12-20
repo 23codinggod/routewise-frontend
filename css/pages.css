@@ -128,24 +128,104 @@
 }
 
 /* Delay reports */
-.report { display: flex; gap: var(--space-4); padding-block: var(--space-4); }
+.report { display: grid; justify-items: start; gap: var(--space-2); padding-block: var(--space-4); }
 .report + .report { border-top: 1px solid var(--line); }
-.report__icon {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  flex: none;
-  border-radius: 50%;
-  background: var(--soft);
+.report__journey { font-weight: 650; letter-spacing: -0.01em; }
+.report__journey a { text-decoration: none; }
+@media (hover: hover) { .report__journey a:hover { text-decoration: underline; } }
+.report__note { max-width: 60ch; overflow-wrap: anywhere; }
+.report__meta { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); color: var(--muted); font-size: var(--text-small); }
+.report-form { max-width: 520px; margin-bottom: var(--space-5); }
+
+/* The dot is filled or hollow, so the word and the colour are not the only signs */
+.freshness { display: inline-flex; align-items: center; gap: 6px; }
+.freshness::before { content: ""; width: 9px; height: 9px; border: 2px solid currentColor; border-radius: 50%; }
+.freshness--current { color: var(--text); font-weight: 600; }
+.freshness--current::before { background: currentColor; }
+
+/* Live delays */
+.delays__filters { display: grid; gap: var(--space-5); }
+.delays__summary { margin-block: var(--space-6) var(--space-5); font-weight: 600; }
+.delays__results { display: grid; gap: var(--space-7); }
+.board h2 { margin-bottom: var(--space-2); font-size: var(--text-heading); }
+.board .report-list { border-top: 2px solid var(--text); }
+.board .report__journey { font-size: 1.1875rem; }
+
+@media (min-width: 720px) {
+  .delays__filters { grid-template-columns: auto minmax(0, 320px); align-items: start; justify-content: space-between; }
+  /* Journey and note on the left, what is happening and when on the right, like a station board */
+  .board .report { grid-template-columns: minmax(0, 1fr) 260px; align-items: start; column-gap: var(--space-6); padding-block: var(--space-5); }
+  .board .report__journey, .board .report__note { grid-column: 1; }
+  .board .badge { grid-area: 1 / 2; }
+  .board .report__meta { grid-area: 2 / 2; }
 }
-.report__icon--delayed { background: var(--signal-soft); color: var(--signal); }
-.report__body { display: grid; gap: 2px; min-width: 0; }
-.report__title { display: flex; flex-wrap: wrap; gap: 0 10px; font-weight: 650; letter-spacing: -0.01em; }
-.report__title a { text-decoration: none; }
-@media (hover: hover) { .report__title a:hover { text-decoration: underline; } }
-.report__delay { color: var(--signal); }
-.report__meta { color: var(--muted); font-size: var(--text-small); }
+
+/* Safety guide */
+.guide__filters { display: grid; gap: var(--space-5); }
+.guide__filters .field { max-width: 520px; }
+.guide__summary { margin-block: var(--space-6) var(--space-5); font-weight: 600; }
+.guide__results { display: grid; gap: var(--space-7); }
+.guide-topic { display: grid; gap: var(--space-4); padding-top: var(--space-5); border-top: 2px solid var(--text); }
+.guide-topic h2 { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-heading); line-height: 1.15; }
+.guide-topic__entries { display: grid; align-content: start; gap: var(--space-3); }
+.skeleton--guide { height: 420px; }
+
+.guide-card {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-ticket);
+  background: var(--card);
+  transition: background-color 0.15s;
+}
+@media (hover: hover) { .guide-card:hover { background: var(--band); } }
+.guide-card__text { display: grid; gap: var(--space-1); min-width: 0; }
+.guide-card__category { display: flex; align-items: center; gap: var(--space-2); color: var(--muted); font-size: var(--text-small); font-weight: 600; }
+.guide-card__title { font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.025em; }
+.guide-card__title a { text-decoration: none; }
+.guide-card__title a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-ticket); }
+.guide-card__title a:focus-visible { outline: none; }
+.guide-card__title a:focus-visible::after { outline: 3px solid var(--text); outline-offset: -5px; }
+.guide-card__start {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 70ch;
+  color: var(--muted);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+/* Above the link that covers the whole card */
+.guide-card .bookmark { position: relative; z-index: 1; margin: -6px -8px 0 0; }
+.bookmark.is-on { background: var(--yellow); color: var(--on-yellow); }
+@media (hover: hover) { .bookmark.is-on:hover { background: var(--yellow-hover); } }
+.bookmark.is-on:focus-visible { outline-color: var(--text); }
+
+.guide-entry { display: grid; gap: var(--space-8); }
+.guide-entry__text { display: grid; justify-items: start; align-content: start; gap: var(--space-5); }
+.guide-entry__text h1 { max-width: 18ch; }
+.guide-entry__body { max-width: 56ch; font-size: var(--text-lead); line-height: 1.6; }
+.guide-entry__more h2 { margin-bottom: var(--space-3); font-size: 1.125rem; letter-spacing: -0.02em; }
+.guide-entry__more a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+  text-decoration: none;
+}
+@media (hover: hover) { .guide-entry__more a:hover { text-decoration: underline; } }
+
+@media (min-width: 900px) {
+  .guide-topic { grid-template-columns: 300px minmax(0, 1fr); gap: var(--space-6); }
+  .guide-topic h2 { align-self: start; }
+  .guide-entry { grid-template-columns: minmax(0, 1fr) 320px; }
+}
 
 /* Add a route */
 .contribute { display: grid; gap: var(--space-8); }
