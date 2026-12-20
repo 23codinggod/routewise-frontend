@@ -86,6 +86,7 @@ export function render({ query, signal }) {
   const results = h('div', { class: 'directory', 'data-view': 'list' }, list, mapPanel);
   const map = createRouteMap(mapPanel, signal);
   let latestSearch = 0;
+  let searchedHash = null;
 
   function noMatches() {
     return statusPanel({
@@ -124,16 +125,21 @@ export function render({ query, signal }) {
   }
 
   function search() {
-    latestSearch += 1;
-    const thisSearch = latestSearch;
     const filters = readFilters(form);
     const sort = new FormData(form).get('sort');
 
     // Keeps the search in the address, so it survives a refresh and can be shared.
     const address = new URLSearchParams(filters);
     if (sort !== 'name') address.set('sort', sort);
-    history.replaceState(null, '', address.size > 0 ? `#/routes?${address}` : '#/routes');
+    const hash = address.size > 0 ? `#/routes?${address}` : '#/routes';
+    // Leaving a text box also counts as a change. Searching again would replace the list just as
+    // someone presses a ticket in it.
+    if (hash === searchedHash) return;
+    searchedHash = hash;
+    history.replaceState(null, '', hash);
 
+    latestSearch += 1;
+    const thisSearch = latestSearch;
     summary.textContent = '';
     loadInto(list, {
       load: async () => (await searchRoutes(filters)).toSorted(SORTS[sort].compare),

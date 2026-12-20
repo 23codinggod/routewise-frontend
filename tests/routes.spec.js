@@ -25,6 +25,21 @@ test('the directory can be searched by place, mode and fare', async ({ page }) =
   await expect(tickets(page)).toHaveCount(2);
 });
 
+test('a ticket can be pressed straight after typing a search', async ({ page }) => {
+  await page.goto('#/routes');
+  await page.getByLabel('To', { exact: true }).fill('Osu');
+  await expect(tickets(page)).toHaveCount(1);
+
+  // Slows the API down, so a second search would leave the list empty long enough to miss the press.
+  await page.route('http://localhost:3000/api/routes?*', async (route) => {
+    await new Promise((resolve) => { setTimeout(resolve, 1_500); });
+    await route.continue();
+  });
+  await page.getByLabel('To', { exact: true }).press('End');
+  await tickets(page).getByRole('link', { name: 'Kaneshie to Osu' }).click({ timeout: 1_000 });
+  await expect(page.getByRole('heading', { level: 1, name: 'Kaneshie to Osu' })).toBeVisible();
+});
+
 test('routes can be sorted and shown in steps', async ({ page }) => {
   await page.goto('#/routes');
   await expect(tickets(page)).toHaveCount(10);
