@@ -104,7 +104,7 @@ test('an admin reaches the admin pages from the menu and the footer', async ({ p
   await logInAsAdmin(page);
   await page.goto('#/guide');
   await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Admin', exact: true })).toBeVisible();
-  const hasMenu = viewport.width < 1040;
+  const hasMenu = viewport.width < 1120;
   if (hasMenu) await page.getByRole('button', { name: 'Open menu' }).click();
   await page.getByRole('navigation', { name: hasMenu ? 'Menu' : 'Main' }).getByRole('link', { name: 'Admin', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();

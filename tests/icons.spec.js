@@ -88,14 +88,14 @@ test('the icon for a guide category added later is drawn', async ({ page }) => {
 });
 
 test('every icon in the menu is drawn', async ({ page, viewport }) => {
-  test.skip(viewport.width >= 1040, 'Wide screens have no menu');
+  test.skip(viewport.width >= 1120, 'Wide screens have no menu');
   await page.goto('#/routes');
   await page.getByRole('button', { name: 'Open menu' }).click();
   expect(await findBrokenIcons(page, page.getByRole('dialog'))).toEqual([]);
 });
 
 test('the header shows the theme and menu buttons at the right edge', async ({ page, viewport }) => {
-  test.skip(viewport.width >= 1040, 'Wide screens show the links directly');
+  test.skip(viewport.width >= 1120, 'Wide screens show the links directly');
   await page.goto('#/routes');
   const theme = page.locator('.site-header__bar .theme-toggle');
   const menu = page.getByRole('button', { name: 'Open menu' });

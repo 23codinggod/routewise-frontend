@@ -90,7 +90,7 @@ export function mountNav(header) {
   menu.addEventListener('click', (event) => {
     if (event.target.closest('a, .menu__account button')) menu.close();
   });
-  matchMedia('(min-width: 1040px)').addEventListener('change', () => menu.close());
+  matchMedia('(min-width: 1120px)').addEventListener('change', () => menu.close());
 
   onSessionChange(showLinks);
   window.addEventListener('hashchange', () => {

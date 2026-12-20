@@ -100,6 +100,7 @@ A running record of what AI tools did in this repository. Sessions 1 to 3 built 
   - Two edit forms open on one page gave their fields the same id, so a label could belong to the wrong field.
   - The icon test misread a tick inside a round badge, because it took its background colour from outside the circle.
   - On a phone, the Remove button dropped onto a row of its own.
+  - The six links of an admin did not fit in the header at the old width, so the menu now takes over below 1120 px.
 
 **How it works**
 - **Access.** `router.js` marks four addresses with `needsAdmin`. Anyone else gets `pages/adminsOnly.js`, and no admin request is sent. This only decides what to show. The API reads the role from the database on every admin request and answers 403 to everyone else. If that happens to someone whose role was removed, `api/admin.js` corrects the stored role and the same page appears.

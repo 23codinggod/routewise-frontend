@@ -89,7 +89,7 @@ test('the theme button changes the colours and the choice is remembered', async 
 });
 
 test('the menu opens, traps focus and closes with Escape', async ({ page, viewport }) => {
-  test.skip(viewport.width >= 1040, 'Wide screens show the links directly');
+  test.skip(viewport.width >= 1120, 'Wide screens show the links directly');
   await page.goto('');
   await page.getByRole('button', { name: 'Open menu' }).click();
   const menu = page.getByRole('dialog', { name: 'Menu' });
@@ -171,7 +171,7 @@ test('the only missing files are the photos, and the console shows no other erro
   expect(problems).toEqual([]);
 });
 
-for (const width of [1039, 1040]) {
+for (const width of [1119, 1120]) {
   test(`the header of a logged-in commuter fits at ${width}px`, async ({ page, isMobile }) => {
     test.skip(isMobile, 'Only for screens that can have this width');
     await logInAs(page);
@@ -179,13 +179,13 @@ for (const width of [1039, 1040]) {
     await page.goto('#/guide');
     await expectNoSidewaysScroll(page);
     const links = page.getByRole('navigation', { name: 'Main' }).getByRole('link');
-    await expect(links).toHaveCount(width >= 1040 ? 5 : 0);
+    await expect(links).toHaveCount(width >= 1120 ? 5 : 0);
     const heights = await links.evaluateAll((elements) => elements.map((element) => element.offsetHeight));
     expect(heights.filter((height) => height > 44), 'links that wrap').toEqual([]);
   });
 }
 
-for (const width of [1039, 1040]) {
+for (const width of [1119, 1120]) {
   test(`the header of an admin fits at ${width}px`, async ({ page, isMobile }) => {
     test.skip(isMobile, 'Only for screens that can have this width');
     await logInAsAdmin(page);
@@ -193,7 +193,7 @@ for (const width of [1039, 1040]) {
     await page.goto('#/admin/routes');
     await expectNoSidewaysScroll(page);
     const links = page.getByRole('navigation', { name: 'Main' }).getByRole('link');
-    await expect(links).toHaveCount(width >= 1040 ? 6 : 0);
+    await expect(links).toHaveCount(width >= 1120 ? 6 : 0);
     const heights = await links.evaluateAll((elements) => elements.map((element) => element.offsetHeight));
     expect(heights.filter((height) => height > 44), 'links that wrap').toEqual([]);
   });
