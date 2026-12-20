@@ -1,4 +1,5 @@
-import { loadSavedRoutes } from '../state/savedRoutes.js';
+import { savedRoutes } from '../state/savedRoutes.js';
+import { loadDelays } from '../state/delays.js';
 import { h } from '../ui/dom.js';
 import { loadInto } from '../ui/loadInto.js';
 import { ticketSkeletons } from '../ui/skeleton.js';
@@ -18,10 +19,10 @@ export function render({ signal }) {
 
   // A ticket removed here stays on the page until you leave, so a wrong tap is easy to undo.
   loadInto(list, {
-    load: loadSavedRoutes,
+    load: () => Promise.all([savedRoutes.load(), loadDelays()]),
     skeleton: () => ticketSkeletons(3),
-    show: (routes) => (routes.length > 0
-      ? routes.map((route) => routeTicket(route, { heading: 'h2', signal }))
+    show: ([routes, delays]) => (routes.length > 0
+      ? routes.map((route) => routeTicket(route, { heading: 'h2', delay: delays.get(route.id), signal }))
       : [nothingSaved()]),
     signal,
   });

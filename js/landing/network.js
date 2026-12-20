@@ -1,39 +1,15 @@
-import { ApiError } from '../api/client.js';
-import { getLatestReports } from '../api/reports.js';
 import { searchRoutes } from '../api/routes.js';
 import { createNetworkDiagram } from '../diagram/networkDiagram.js';
+import { loadDelays } from '../state/delays.js';
 import { h } from '../ui/dom.js';
 import { choiceField } from '../ui/formField.js';
 import { fareWithCurrency, formatFare, modeLabel, MODES } from '../ui/format.js';
 import { icon } from '../ui/icon.js';
 import { loadInto } from '../ui/loadInto.js';
 
-const DELAY_COUNTS_FOR_MS = 3 * 60 * 60_000;
-
-// A route is red while its newest report still says there is a delay.
-function findDelayedRouteIds(reports) {
-  const newest = new Map();
-  for (const report of reports) {
-    if (!newest.has(report.routeId)) newest.set(report.routeId, report);
-  }
-  return new Set([...newest.values()]
-    .filter((report) => report.delayMinutes > 0 && Date.now() - new Date(report.createdAt) < DELAY_COUNTS_FOR_MS)
-    .map((report) => report.routeId));
-}
-
-async function getReportsOrNone() {
-  try {
-    return await getLatestReports({ limit: 50 });
-  } catch (error) {
-    // The diagram is still right without reports. It only loses the red lines.
-    if (error instanceof ApiError) return [];
-    throw error;
-  }
-}
-
 async function loadNetwork() {
-  const [routes, reports] = await Promise.all([searchRoutes(), getReportsOrNone()]);
-  return { routes, delayedRouteIds: findDelayedRouteIds(reports) };
+  const [routes, delays] = await Promise.all([searchRoutes(), loadDelays()]);
+  return { routes, delayedRouteIds: new Set(delays.keys()) };
 }
 
 function legend(hasDelays) {

@@ -2,6 +2,7 @@ import { getUser } from '../state/session.js';
 import { h } from './dom.js';
 import { formatFare, modeLabel } from './format.js';
 import { icon } from './icon.js';
+import { reportBadge } from './reportBadge.js';
 import { saveButton } from './saveButton.js';
 
 const STATUSES = {
@@ -35,11 +36,12 @@ function facts(route) {
     h('span', { class: 'tabular' }, icon('clock'), `${route.travelMinutes} min`));
 }
 
-export function routeTicket(route, { heading = 'h3', signal }) {
+export function routeTicket(route, { heading = 'h3', delay, signal }) {
   return h('article', { class: 'ticket ticket--link' },
     h('div', { class: 'ticket__paper' },
       h('div', { class: 'ticket__main' },
         h(heading, { class: 'ticket__title' }, h('a', { href: `#/routes/${route.id}` }, journey(route))),
+        delay && reportBadge(delay),
         facts(route)),
       stub(route, getUser() && saveButton(route, signal))));
 }

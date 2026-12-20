@@ -39,6 +39,9 @@
 .ticket--link .ticket__paper { transition: background-color 0.15s; }
 @media (hover: hover) { .ticket--link:hover .ticket__paper { background: var(--band); } }
 
+/* The delay sits with the facts at the bottom, however tall the ticket grows */
+.ticket--link .badge { margin-top: auto; }
+
 .ticket__facts {
   display: flex;
   flex-wrap: wrap;
@@ -121,7 +124,7 @@
 }
 @media (hover: hover) { .punch--button:hover { background: rgb(23 23 21 / 0.12); } }
 .punch--button:focus-visible { outline-color: var(--on-yellow); border-radius: 50%; }
-.punch--button.punch--done { background: var(--on-yellow); color: var(--yellow); animation: punch 0.28s var(--ease); }
+.punch--button.is-on { background: var(--on-yellow); color: var(--yellow); animation: punch 0.28s var(--ease); }
 @keyframes punch { 40% { transform: scale(0.8); } }
 
 .ticket--pending .ticket__stub { background: var(--soft); color: var(--text); border-left-color: var(--field-line); }

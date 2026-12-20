@@ -1,7 +1,8 @@
 import { searchRoutes } from '../api/routes.js';
 import { createRouteMap } from '../map/routeMap.js';
+import { loadDelays } from '../state/delays.js';
 import { h } from '../ui/dom.js';
-import { areaField, choiceField, textField } from '../ui/formField.js';
+import { areaField, choiceField, selectField, textField } from '../ui/formField.js';
 import { formatFare, journeyName, MODES } from '../ui/format.js';
 import { icon } from '../ui/icon.js';
 import { loadInto } from '../ui/loadInto.js';
@@ -19,15 +20,6 @@ const SORTS = {
   dearest: { label: 'Highest fare first', compare: (a, b) => b.fareGhs - a.fareGhs },
   quickest: { label: 'Shortest trip first', compare: (a, b) => a.travelMinutes - b.travelMinutes },
 };
-
-function sortSelect(value) {
-  const select = h('select', { class: 'input', id: 'sort', name: 'sort' },
-    Object.entries(SORTS).map(([key, { label }]) =>
-      h('option', { value: key, selected: key === value }, label)));
-  return h('div', { class: 'field' },
-    h('label', { class: 'field__label', for: 'sort' }, 'Sort by'),
-    h('div', { class: 'field__control field__control--select' }, select, icon('chevron-down')));
-}
 
 function createFilterForm(query) {
   const origin = areaField({ name: 'origin', label: 'From', placeholder: 'Circle', value: query.get('origin') });
@@ -62,7 +54,12 @@ function createFilterForm(query) {
         h('div', { class: 'filters__fares' },
           textField({ name: 'minFare', label: 'Lowest fare', value: query.get('minFare'), ...fareAttributes }).element,
           textField({ name: 'maxFare', label: 'Highest fare', value: query.get('maxFare'), ...fareAttributes }).element),
-        sortSelect(query.get('sort')))));
+        selectField({
+          name: 'sort',
+          label: 'Sort by',
+          value: query.get('sort'),
+          options: Object.entries(SORTS).map(([value, { label }]) => ({ value, label })),
+        }).element)));
   return form;
 }
 
@@ -98,7 +95,7 @@ export function render({ query, signal }) {
     });
   }
 
-  function showTickets(routes) {
+  function showTickets(routes, delays) {
     if (routes.length === 0) return [noMatches()];
 
     const items = h('div', { class: 'ticket-list' });
@@ -107,7 +104,7 @@ export function render({ query, signal }) {
     function showMore() {
       const shown = items.childElementCount;
       const next = routes.slice(shown, shown + TICKETS_PER_STEP).map((route) => {
-        const ticket = routeTicket(route, { heading: 'h2', signal });
+        const ticket = routeTicket(route, { heading: 'h2', delay: delays.get(route.id), signal });
         ticket.addEventListener('mouseenter', () => map.highlight(route.id));
         ticket.addEventListener('focusin', () => map.highlight(route.id));
         return ticket;
@@ -142,12 +139,13 @@ export function render({ query, signal }) {
     const thisSearch = latestSearch;
     summary.textContent = '';
     loadInto(list, {
-      load: async () => (await searchRoutes(filters)).toSorted(SORTS[sort].compare),
+      load: () => Promise.all([searchRoutes(filters), loadDelays()]),
       skeleton: () => ticketSkeletons(5),
-      show(routes) {
+      show([matches, delays]) {
+        const routes = matches.toSorted(SORTS[sort].compare);
         summary.textContent = resultSummary(routes);
         map.show(routes);
-        return showTickets(routes);
+        return showTickets(routes, delays);
       },
       // A slow answer to an older search must not replace a newer one.
       signal: { get aborted() { return signal.aborted || thisSearch !== latestSearch; } },

@@ -1,5 +1,6 @@
 import { getLatestReports } from '../api/reports.js';
 import { searchRoutes } from '../api/routes.js';
+import { loadDelays } from '../state/delays.js';
 import { getUser } from '../state/session.js';
 import { h } from '../ui/dom.js';
 import { loadInto } from '../ui/loadInto.js';
@@ -21,9 +22,10 @@ export function hero(signal) {
   const reports = h('div', { class: 'preview__reports-list' });
 
   loadInto(tickets, {
-    load: () => searchRoutes(),
+    load: () => Promise.all([searchRoutes(), loadDelays()]),
     skeleton: () => ticketSkeletons(TICKET_COUNT),
-    show: (routes) => pickTickets(routes).map((route) => routeTicket(route, { signal })),
+    show: ([routes, delays]) => pickTickets(routes).map((route) =>
+      routeTicket(route, { delay: delays.get(route.id), signal })),
     signal,
   });
   loadInto(reports, {
