@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en-GH">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; connect-src https://routewise-backend-esdi.onrender.com http://localhost:3000; base-uri 'none'; form-action 'self'">
+    <title>RouteWise: tro-tro, taxi and bus fares in Accra</title>
+    <meta name="description" content="Look up tro-tro, shared taxi and bus fares in Accra, with travel times and peak-hour notes from commuters.">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <script src="js/theme-init.js"></script>
+    <link rel="preload" href="assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/ticket.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/pages.css">
+    <link rel="stylesheet" href="css/landing.css">
+    <link rel="stylesheet" href="css/network.css">
+    <link rel="stylesheet" href="css/map.css">
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header" id="site-header"></header>
+    <div class="waking" id="waking-notice" role="status"></div>
+    <main id="main" tabindex="-1">
+      <noscript>
+        <p class="container no-script">RouteWise needs JavaScript to load routes and fares. Turn it on in your browser settings, then reload this page.</p>
+      </noscript>
+    </main>
+    <footer class="site-footer" id="site-footer"></footer>
+    <div class="toast-region" id="toast-region" role="status"></div>
+  </body>
+</html>

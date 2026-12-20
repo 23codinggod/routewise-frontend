@@ -1,0 +1,82 @@
+@font-face {
+  font-family: "Inter Tight";
+  src: url("../assets/fonts/inter-tight-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F,
+    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Inter Tight";
+  src: url("../assets/fonts/inter-tight-latin-ext.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0;
+}
+
+/* Arial resized to the width of Inter Tight, so text does not move when the font arrives. */
+@font-face {
+  font-family: "Inter Tight Fallback";
+  src: local("Arial"), local("Liberation Sans"), local("Roboto");
+  size-adjust: 97%;
+  ascent-override: 99.9%;
+  descent-override: 24.9%;
+  line-gap-override: 0%;
+}
+
+:root {
+  color-scheme: light dark;
+
+  --page: light-dark(#ffffff, #121211);
+  --band: light-dark(#f6f6f3, #1a1a18);
+  --card: light-dark(#ffffff, #1f1f1c);
+  --line: light-dark(#e3e3dd, #34342f);
+  --field-line: light-dark(#85857c, #7d7d73);
+  --text: light-dark(#171715, #f5f5f0);
+  --muted: light-dark(#62625b, #a6a69c);
+  --headline-muted: light-dark(#77776e, #8f8f85);
+  --soft: light-dark(#eeeeea, #2b2b27);
+  --soft-hover: light-dark(#e3e3dd, #383833);
+  --strong: light-dark(#171715, #f5f5f0);
+  --strong-hover: light-dark(#34342f, #ffffff);
+  --on-strong: light-dark(#ffffff, #171715);
+  --signal: light-dark(#c4231c, #ff7a6b);
+  --signal-soft: light-dark(#fdeeec, #3a1f1b);
+  --yellow: #ffc629;
+  --yellow-hover: #f5b800;
+  --on-yellow: #171715;
+  --board: light-dark(#121211, #1a1a18);
+
+  --font: "Inter Tight", "Inter Tight Fallback", Arial, sans-serif;
+  --text-display: clamp(3.1rem, 1.5rem + 7.2vw, 7.5rem);
+  --text-title: clamp(2.3rem, 1.5rem + 3.4vw, 4.25rem);
+  --text-section: clamp(2.1rem, 1.4rem + 3vw, 3.9rem);
+  --text-heading: clamp(1.35rem, 1.2rem + 0.7vw, 1.75rem);
+  --text-lead: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);
+  --text-body: 1.0625rem;
+  --text-small: 0.9375rem;
+  --text-label: 0.8125rem;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-section: clamp(80px, 11vw, 160px);
+
+  --radius-field: 12px;
+  --radius-ticket: 14px;
+  --radius-panel: 22px;
+  --radius-pill: 999px;
+
+  --page-gutter: clamp(20px, 4.5vw, 48px);
+  --header-height: 68px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }

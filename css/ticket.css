@@ -1,0 +1,143 @@
+.ticket {
+  --stub-width: 124px;
+  --notch: 9px;
+  position: relative;
+  min-width: 0;
+  /* A border would run straight across the notches. These shadows follow the cut-out shape. */
+  filter: drop-shadow(1px 0 0 var(--line)) drop-shadow(-1px 0 0 var(--line))
+    drop-shadow(0 1px 0 var(--line)) drop-shadow(0 -1px 0 var(--line));
+}
+
+.ticket__paper {
+  --cut: calc(100% - var(--stub-width));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--stub-width);
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-ticket);
+  background: var(--card);
+  mask:
+    radial-gradient(circle at var(--cut) 0, transparent var(--notch), #000 calc(var(--notch) + 0.5px)),
+    radial-gradient(circle at var(--cut) 100%, transparent var(--notch), #000 calc(var(--notch) + 0.5px));
+  mask-composite: intersect;
+}
+
+.ticket__main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 20px;
+}
+
+.ticket__title { font-size: 1.375rem; line-height: 1.2; letter-spacing: -0.03em; text-wrap: wrap; }
+.ticket__title a { text-decoration: none; }
+.ticket--link .ticket__title a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-ticket); }
+.ticket--link .ticket__title a:focus-visible { outline: none; }
+.ticket--link .ticket__title a:focus-visible::after { outline: 3px solid var(--text); outline-offset: -5px; }
+.ticket--link .ticket__paper { transition: background-color 0.15s; }
+.ticket--link:hover .ticket__paper { background: var(--band); }
+
+.ticket__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-weight: 500;
+}
+.ticket__facts span { display: inline-flex; align-items: center; gap: 6px; }
+
+.ticket__stub {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 16px 18px 18px 12px;
+  border-left: 2px dashed rgb(23 23 21 / 0.35);
+  background: var(--yellow);
+  color: var(--on-yellow);
+}
+
+.ticket__fare {
+  margin-top: auto;
+  font-size: 1.95rem;
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-align: right;
+}
+.ticket__currency { display: block; margin-bottom: 5px; font-size: 0.875rem; font-weight: 650; letter-spacing: -0.01em; }
+
+/* The journey: two stops joined by a line. The line style shows the mode. */
+.journey { display: grid; gap: 0.28em; }
+.journey__stop { position: relative; padding-left: 1.15em; }
+.journey__stop::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.3em;
+  width: 0.6em;
+  height: 0.6em;
+  border: 0.13em solid currentColor;
+  border-radius: 50%;
+}
+.journey__stop:last-child::before { background: currentColor; }
+.journey__stop:first-child::after {
+  content: "";
+  position: absolute;
+  left: 0.235em;
+  top: 0.95em;
+  bottom: -0.53em;
+  border-left: 0.13em solid currentColor;
+}
+.journey--shared_taxi .journey__stop:first-child::after { border-left-style: dotted; }
+.journey--bus .journey__stop:first-child::after { left: 0.16em; border-left: 0.28em double currentColor; }
+
+/* The punch hole: empty until a route is saved, or an entry approved */
+.punch {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px dashed rgb(23 23 21 / 0.5);
+  border-radius: 50%;
+}
+.punch--done { border: 0; background: var(--on-yellow); color: var(--yellow); }
+
+.punch--button {
+  position: relative;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  margin: -6px -8px 0 0;
+  padding: 0;
+  border: 2px solid var(--on-yellow);
+  background: transparent;
+  color: var(--on-yellow);
+  transition: background-color 0.15s;
+}
+.punch--button:hover { background: rgb(23 23 21 / 0.12); }
+.punch--button:focus-visible { outline-color: var(--on-yellow); border-radius: 50%; }
+.punch--button.punch--done { background: var(--on-yellow); color: var(--yellow); animation: punch 0.28s var(--ease); }
+@keyframes punch { 40% { transform: scale(0.8); } }
+
+.ticket--pending .ticket__stub { background: var(--soft); color: var(--text); border-left-color: var(--field-line); }
+.ticket--pending .punch, .ticket--rejected .punch { border-color: var(--field-line); }
+.ticket--rejected .ticket__stub { background: var(--soft); color: var(--muted); border-left-color: var(--field-line); }
+.ticket--rejected .ticket__fare { text-decoration: line-through; text-decoration-thickness: 2px; }
+.ticket--rejected .ticket__title { color: var(--muted); }
+
+.ticket-list { display: grid; gap: var(--space-3); }
+.ticket-grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+.skeleton--ticket { height: 146px; }
+
+@media (min-width: 600px) {
+  .ticket { --stub-width: 148px; }
+  .ticket__main { padding: 22px 24px; }
+  .ticket__stub { padding-inline: 14px 22px; }
+  .ticket__fare { font-size: 2.35rem; }
+  .ticket__title { font-size: 1.5rem; }
+}
