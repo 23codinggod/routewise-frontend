@@ -69,6 +69,10 @@
 .field__control { position: relative; }
 .field__error { color: var(--signal); font-size: var(--text-small); font-weight: 500; }
 .field__error:empty { display: none; }
+/* Keeps a line free for the message. If an error pushed the submit button down while it was being
+   pressed, the press would miss. */
+.form { gap: var(--space-3); }
+.form .field__error, .form .field__error:empty { display: block; min-height: 1.5em; line-height: 1.5; }
 .field__prefix {
   position: absolute;
   inset-block: 0;

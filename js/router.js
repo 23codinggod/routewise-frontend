@@ -1,9 +1,9 @@
-import { getUser } from './state/session.js';
+import { getUser, hasSessionRunOut } from './state/session.js';
 
 const ROUTES = [
   { path: /^\/$/, load: () => import('./pages/landing.js') },
-  { path: /^\/login$/, load: () => import('./pages/login.js') },
-  { path: /^\/register$/, load: () => import('./pages/register.js') },
+  { path: /^\/login$/, load: () => import('./pages/login.js'), isForGuests: true },
+  { path: /^\/register$/, load: () => import('./pages/register.js'), isForGuests: true },
   { path: /^\/routes$/, load: () => import('./pages/directory.js') },
   { path: /^\/routes\/(?<id>\d+)$/, load: () => import('./pages/routeDetail.js') },
   { path: /^\/profile$/, load: () => import('./pages/profile.js'), needsLogin: true },
@@ -53,7 +53,11 @@ async function swapContent(element) {
 async function showCurrentPage() {
   const { route, params, query } = parseAddress();
   if (route.needsLogin && !getUser()) {
-    navigate(loginAddress(location.hash), { replace: true });
+    navigate(loginAddress(location.hash, hasSessionRunOut() && 'expired'), { replace: true });
+    return;
+  }
+  if (route.isForGuests && getUser()) {
+    navigate('#/routes', { replace: true });
     return;
   }
 

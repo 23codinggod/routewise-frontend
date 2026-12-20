@@ -1,6 +1,7 @@
 const STORAGE_KEY = 'routewise-session';
 
 const changes = new EventTarget();
+let hasRunOut = false;
 let session = readStoredSession();
 
 function hasExpired(token) {
@@ -11,7 +12,8 @@ function hasExpired(token) {
 function readStoredSession() {
   try {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    return stored && !hasExpired(stored.token) ? stored : null;
+    hasRunOut = stored !== null && hasExpired(stored.token);
+    return hasRunOut ? null : stored;
   } catch {
     return null;
   }
@@ -19,6 +21,7 @@ function readStoredSession() {
 
 function setSession(next) {
   session = next;
+  hasRunOut = false;
   try {
     if (next) localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     else localStorage.removeItem(STORAGE_KEY);
@@ -46,6 +49,11 @@ export function getToken() {
 
 export function getUser() {
   return session?.user;
+}
+
+// True when someone was logged in on this device, but the 7 days are over.
+export function hasSessionRunOut() {
+  return hasRunOut;
 }
 
 export function onSessionChange(listener) {
