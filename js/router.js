@@ -14,7 +14,6 @@ const ROUTES = [
 const NOT_FOUND = { load: () => import('./pages/notFound.js') };
 
 const main = document.getElementById('main');
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let currentVisit = null;
 
 export function navigate(address, { replace = false } = {}) {
@@ -36,18 +35,6 @@ function parseAddress() {
     if (match) return { route, params: match.groups ?? {}, query: new URLSearchParams(query) };
   }
   return { route: NOT_FOUND, params: {}, query: new URLSearchParams() };
-}
-
-async function swapContent(element) {
-  if (!document.startViewTransition || reducedMotion.matches) {
-    main.replaceChildren(element);
-    return;
-  }
-  const transition = document.startViewTransition(() => main.replaceChildren(element));
-  // The browser skips the animation when another page opens during it. The swap still happens.
-  transition.ready.catch(() => {});
-  transition.finished.catch(() => {});
-  await transition.updateCallbackDone;
 }
 
 async function showCurrentPage() {
@@ -72,8 +59,7 @@ async function showCurrentPage() {
 
   const { title, element } = page.render({ params, query, signal });
   document.title = `${title} | RouteWise`;
-  await swapContent(element);
-  if (signal.aborted) return;
+  main.replaceChildren(element);
   window.scrollTo(0, 0);
 
   // Tells screen readers about the new page. The browser itself announces the first one.

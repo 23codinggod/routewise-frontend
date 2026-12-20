@@ -1,7 +1,7 @@
 /* Icons */
 .icon { width: 1.25em; height: 1.25em; flex: none; }
 
-/* Buttons */
+/* Buttons. Hover styles are only for a mouse: on a touch screen they would stay on after a tap. */
 .button {
   display: inline-flex;
   align-items: center;
@@ -20,11 +20,11 @@
   white-space: nowrap;
   transition: background-color 0.15s;
 }
-.button:hover { background: var(--soft-hover); }
+@media (hover: hover) { .button:hover { background: var(--soft-hover); } }
 .button:focus-visible { border-radius: var(--radius-pill); }
 .button[disabled] { opacity: 0.6; cursor: progress; }
 .button--primary { background: var(--strong); color: var(--on-strong); }
-.button--primary:hover { background: var(--strong-hover); }
+@media (hover: hover) { .button--primary:hover { background: var(--strong-hover); } }
 .button--large { min-height: 58px; padding: 0 var(--space-6); font-size: 1.125rem; }
 .button--wide { width: 100%; }
 
@@ -43,11 +43,11 @@
   color: var(--text);
   transition: background-color 0.15s;
 }
-.icon-button:hover { background: var(--soft); }
+@media (hover: hover) { .icon-button:hover { background: var(--soft); } }
 .icon-button:focus-visible { border-radius: var(--radius-pill); }
 
 .text-link { font-weight: 600; }
-.text-link:hover { text-decoration-thickness: 2px; }
+@media (hover: hover) { .text-link:hover { text-decoration-thickness: 2px; } }
 
 /* Headings */
 .eyebrow {
@@ -96,7 +96,7 @@
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 .input::placeholder { color: var(--muted); opacity: 1; }
-.input:hover { border-color: var(--text); }
+@media (hover: hover) { .input:hover { border-color: var(--text); } }
 .input:focus {
   outline: none;
   border-color: var(--text);
@@ -139,7 +139,7 @@ select.input { appearance: none; padding-right: 44px; text-overflow: ellipsis; }
   font-weight: 600;
   transition: background-color 0.15s;
 }
-.choice input:hover + span { background: var(--soft); }
+@media (hover: hover) { .choice input:hover + span { background: var(--soft); } }
 .choice input:checked + span { background: var(--strong); border-color: var(--strong); color: var(--on-strong); }
 .choice input:focus-visible + span { outline: 3px solid var(--text); outline-offset: 3px; }
 
@@ -172,7 +172,7 @@ select.input { appearance: none; padding-right: 44px; text-overflow: ellipsis; }
 .status-panel h2 { font-size: var(--text-heading); line-height: 1.15; letter-spacing: -0.025em; }
 .status-panel p { max-width: 46ch; color: var(--muted); }
 
-.waking { position: sticky; z-index: 19; top: var(--header-height); background: var(--yellow); color: var(--on-yellow); }
+.waking { position: sticky; z-index: 19; top: var(--header-space); background: var(--yellow); color: var(--on-yellow); }
 .waking p {
   display: flex;
   align-items: center;
@@ -199,7 +199,7 @@ select.input { appearance: none; padding-right: 44px; text-overflow: ellipsis; }
 .toast-region {
   position: fixed;
   z-index: 60;
-  inset-inline: var(--page-gutter);
+  inset-inline: var(--safe-left) var(--safe-right);
   bottom: max(var(--space-5), env(safe-area-inset-bottom));
   display: grid;
   justify-items: center;

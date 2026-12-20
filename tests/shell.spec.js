@@ -68,7 +68,8 @@ test('the menu opens, traps focus and closes with Escape', async ({ page, viewpo
 test('the skip link moves focus to the content without changing the page', async ({ page }) => {
   await page.goto('#/routes');
   await expect(page.getByRole('heading', { name: 'Find a route' })).toBeVisible();
-  await page.keyboard.press('Tab');
+  // Focused directly, because Safari's Tab key skips links unless the person turns that on.
+  await page.getByRole('link', { name: 'Skip to content' }).focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main')).toBeFocused();
   await expect(page).toHaveURL(/#\/routes$/);

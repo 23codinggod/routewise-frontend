@@ -38,7 +38,7 @@ export function mountNav(header) {
   const menuLinks = h('nav', { class: 'menu__links', 'aria-label': 'Menu' });
   const menuAccount = h('div', { class: 'menu__account' });
 
-  const menu = h('dialog', { class: 'menu', 'aria-label': 'Menu' },
+  const menu = h('dialog', { class: 'menu', 'aria-label': 'Menu', tabindex: -1 },
     h('div', { class: 'menu__bar' },
       brand(),
       h('button', {
@@ -52,7 +52,11 @@ export function mountNav(header) {
     type: 'button',
     'aria-label': 'Open menu',
     'aria-haspopup': 'dialog',
-    onclick: () => menu.showModal(),
+    onclick() {
+      menu.showModal();
+      // Otherwise the first link is focused and looks as if it is already chosen.
+      menu.focus();
+    },
   }, icon('menu'));
 
   function showLinks() {
@@ -67,7 +71,7 @@ export function mountNav(header) {
     menuAccount.replaceChildren(...accountButtons());
   }
 
-  header.append(
+  header.replaceChildren(
     h('div', { class: 'container site-header__bar' }, brand(), nav, themeToggle(), account, menuButton),
     menu,
   );
@@ -79,6 +83,10 @@ export function mountNav(header) {
   matchMedia('(min-width: 960px)').addEventListener('change', () => menu.close());
 
   onSessionChange(showLinks);
-  window.addEventListener('hashchange', showLinks);
+  window.addEventListener('hashchange', () => {
+    // The back gesture can change the page while the menu is open.
+    menu.close();
+    showLinks();
+  });
   showLinks();
 }

@@ -32,6 +32,8 @@
 }
 
 /* Route directory */
+.page--directory { padding-top: clamp(32px, 3.5vw, 48px); }
+.page--directory .page-header { margin-bottom: var(--space-6); }
 .filters { display: grid; gap: var(--space-5); }
 .filters__places { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: var(--space-3); align-items: end; }
 .filters__places .field:last-child { grid-column: 1; }
@@ -81,8 +83,9 @@
   .directory[data-view] .map-panel {
     display: block;
     position: sticky;
-    top: calc(var(--header-height) + 24px);
-    height: calc(100vh - var(--header-height) - 48px);
+    top: calc(var(--header-space) + 24px);
+    /* Short enough to be fully on screen under the search form when the page opens */
+    height: clamp(300px, 100svh - 530px, 620px);
   }
 }
 
@@ -98,7 +101,7 @@
   font-weight: 600;
   text-decoration: none;
 }
-.back-link:hover { color: var(--text); }
+@media (hover: hover) { .back-link:hover { color: var(--text); } }
 .route-detail { display: grid; gap: var(--space-7); }
 .route-detail__main { display: grid; justify-items: start; gap: var(--space-6); min-width: 0; }
 .route-detail__main > .ticket, .route-detail__main section { width: 100%; }
@@ -140,7 +143,7 @@
 .report__body { display: grid; gap: 2px; min-width: 0; }
 .report__title { display: flex; flex-wrap: wrap; gap: 0 10px; font-weight: 650; letter-spacing: -0.01em; }
 .report__title a { text-decoration: none; }
-.report__title a:hover { text-decoration: underline; }
+@media (hover: hover) { .report__title a:hover { text-decoration: underline; } }
 .report__delay { color: var(--signal); }
 .report__meta { color: var(--muted); font-size: var(--text-small); }
 
@@ -153,5 +156,11 @@
 
 @media (min-width: 900px) {
   .contribute { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
-  .contribute__photo { display: block; position: sticky; top: calc(var(--header-height) + 32px); aspect-ratio: 4 / 5; }
+  .contribute__photo { display: block; position: sticky; top: calc(var(--header-space) + 32px); aspect-ratio: 4 / 5; }
 }
+
+/* What shows before the scripts have loaded */
+.first-view { display: none; }
+[data-first-view="landing"] .first-view--landing, [data-first-view="page"] .first-view--page { display: block; }
+.skeleton--title { width: min(420px, 70%); height: clamp(40px, 5vw, 68px); margin-bottom: clamp(32px, 5vw, 56px); }
+.skeleton--page { height: 60svh; }
