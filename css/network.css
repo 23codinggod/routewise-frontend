@@ -1,0 +1,111 @@
+/* Near-black in both themes: everything inside uses the dark value of each colour */
+.network { padding-block: var(--space-section) clamp(40px, 5vw, 72px); background: var(--board); color: var(--text); color-scheme: dark; }
+.network__content { margin-top: clamp(32px, 4vw, 56px); }
+.skeleton--network { height: 720px; }
+
+.network__layout { display: grid; gap: var(--space-5); }
+.network__controls { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-3); }
+.network__pause { min-height: 44px; }
+.network__canvas { min-width: 0; min-height: 560px; }
+.network__caption { max-width: 72ch; margin-top: var(--space-5); color: var(--muted); font-size: var(--text-small); }
+
+@media (min-width: 960px) {
+  .network__layout { grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-5) var(--space-7); }
+  .network__controls { grid-column: 1 / -1; }
+}
+
+/* Lines */
+.network-drawing { width: 100%; height: auto; overflow: visible; }
+.network-drawing path { fill: none; stroke-linejoin: round; }
+.network-line, .network-car, .network-stop { transition: opacity 0.25s; }
+.network-line.is-dimmed { opacity: 0.14; }
+.network-car.is-dimmed { opacity: 0; }
+.network-line { stroke: var(--text); }
+.network-line--trotro { stroke: var(--yellow); }
+.network-line__stroke { stroke-width: 5; }
+.network-line--shared_taxi .network-line__stroke { stroke-dasharray: 0.1 9; stroke-linecap: round; }
+.network-line--bus .network-line__stroke { stroke-width: 7; }
+.network-line .network-line__core { stroke: var(--board); stroke-width: 2.5; }
+.network-line.is-delayed { stroke: var(--signal); }
+
+/* Each line is drawn once, when the diagram is first seen */
+.network__canvas:not(.is-drawn) .network-line, .network__canvas:not(.is-drawn) .network-vehicles { opacity: 0; }
+.network-vehicles { transition: opacity 0.6s 1.5s; }
+.is-drawn .network-line--trotro path, .is-drawn .network-line--bus path {
+  stroke-dasharray: 1;
+  animation: draw-line 1.6s var(--ease) backwards;
+}
+.is-drawn .network-line--shared_taxi { animation: show-line 0.8s 0.8s backwards; }
+@keyframes draw-line { from { stroke-dashoffset: 1; } }
+@keyframes show-line { from { opacity: 0; } }
+
+/* Cars */
+.network-car { fill: var(--text); stroke: var(--board); stroke-width: 3.5; }
+.network-car.is-delayed { fill: var(--signal); }
+.is-parked .network-vehicles { display: none; }
+
+/* Stops */
+.network-stop { cursor: pointer; outline: none; }
+.network-stop__target { fill: transparent; }
+.network-stop__ring { fill: var(--board); stroke: var(--text); stroke-width: 4.5; transition: fill 0.15s; }
+.network-stop__name {
+  fill: var(--text);
+  stroke: var(--board);
+  stroke-width: 5;
+  paint-order: stroke;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.network-stop:hover .network-stop__ring, .network-stop.is-chosen .network-stop__ring { fill: var(--yellow); }
+.network-stop:focus-visible .network-stop__target { stroke: var(--yellow); stroke-width: 3; }
+.network-stop.is-dimmed { opacity: 0.35; }
+.network-stop.is-dimmed:hover, .network-stop.is-dimmed:focus-visible { opacity: 1; }
+@media (min-width: 720px) { .network-stop__name { font-size: 16px; } }
+
+/* What the chosen stop offers */
+.stop-board { display: grid; align-content: start; gap: var(--space-4); padding-top: var(--space-5); border-top: 1px solid var(--line); }
+.stop-board h3 { font-size: 2rem; letter-spacing: -0.04em; }
+.stop-board__header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.stop-board__routes a {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 60px;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+  text-decoration: none;
+}
+.stop-board__routes a:hover { background: var(--soft); }
+.stop-board__routes small { display: block; color: var(--muted); font-size: var(--text-label); font-weight: 500; }
+.stop-board__fare { color: var(--yellow); font-size: 1.25rem; font-weight: 700; letter-spacing: -0.03em; }
+
+.legend { display: grid; gap: var(--space-3); margin-top: var(--space-3); font-size: var(--text-small); font-weight: 500; }
+.legend li { display: flex; align-items: center; gap: var(--space-4); }
+.legend__line { width: 44px; flex: none; border-top: 5px solid var(--yellow); }
+.legend__line--shared_taxi { border-top: 5px dotted var(--text); }
+.legend__line--bus { border-top: 7px double var(--text); }
+.legend__line--delayed { border-top-color: var(--signal); }
+
+@media (min-width: 960px) {
+  .stop-board { padding: 0 0 0 var(--space-6); border-top: 0; border-left: 1px solid var(--line); }
+}
+
+/* Figures */
+.figures { display: grid; grid-template-columns: 1fr 1fr; margin-top: clamp(36px, 5vw, 72px); border-top: 1px solid var(--line); }
+.figure {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  padding: var(--space-5) var(--space-4) var(--space-5) 0;
+  border-bottom: 1px solid var(--line);
+}
+.figure dt { color: var(--muted); font-size: var(--text-small); }
+.figure dd { font-size: clamp(2rem, 1.4rem + 2vw, 3.25rem); font-weight: 750; line-height: 1; letter-spacing: -0.05em; }
+@media (min-width: 720px) { .figures { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1100px) {
+  .figures { grid-template-columns: repeat(5, 1fr) 1.5fr; }
+  .figure { border-bottom: 0; }
+}
