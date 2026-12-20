@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const SITE = 'http://localhost:5500/routewise-frontend/';
+// Not 5500: editors such as VS Code serve there too, and add their own script to the page.
+const PORT = '5600';
+const SITE = `http://localhost:${PORT}/routewise-frontend/`;
 const DEVICES = {
   // Every browser on an iPhone uses WebKit, Chrome included.
   iphone: devices['iPhone 13'],
@@ -15,7 +17,8 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   workers: 3,
   reporter: 'list',
-  use: { baseURL: SITE, trace: 'retain-on-failure' },
+  // Playwright cannot hold back or replace a request that passes through a service worker.
+  use: { baseURL: SITE, trace: 'retain-on-failure', serviceWorkers: 'block' },
   projects: [
     { name: 'files', testMatch: '*.unit.js' },
     ...Object.entries(DEVICES).flatMap(([name, device]) =>
@@ -32,6 +35,6 @@ export default defineConfig({
       reuseExistingServer: false,
       timeout: 120_000,
     },
-    { command: 'npm start', url: SITE, reuseExistingServer: true },
+    { command: 'npm start', url: SITE, env: { PORT }, reuseExistingServer: false },
   ],
 });

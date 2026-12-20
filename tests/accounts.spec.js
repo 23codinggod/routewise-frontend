@@ -70,7 +70,7 @@ test('a login link cannot send people to another site', async ({ page }) => {
   await page.getByLabel('Email').fill('testuser@example.com');
   await page.getByLabel('Password', { exact: true }).fill('password123');
   await page.getByRole('main').getByRole('button', { name: 'Log in' }).click();
-  await expect(page).toHaveURL(/localhost:5500.*#\/routes$/);
+  await expect(page).toHaveURL(/localhost:5600.*#\/routes$/);
 });
 
 function tokenEndingAt(seconds) {
@@ -114,7 +114,7 @@ test('a commuter can edit the profile and clear a place', async ({ page }) => {
 test('logging out removes the session', async ({ page, viewport }) => {
   await logInAs(page);
   await page.goto('#/saved');
-  if (viewport.width < 960) await page.getByRole('button', { name: 'Open menu' }).click();
+  if (viewport.width < 1040) await page.getByRole('button', { name: 'Open menu' }).click();
   await page.getByRole('button', { name: 'Log out' }).click();
   await expect(page.getByRole('heading', { name: /Know the fare/ })).toBeVisible();
   await page.goto('#/saved');
