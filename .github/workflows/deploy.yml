@@ -23,7 +23,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # Only what visitors need: no tests, scripts or package files.
-      - run: mkdir _site && cp -r index.html css js assets _site/
+      - run: mkdir _site && cp -r index.html sw.js css js assets _site/
+      # A new version name, so browsers replace the whole offline copy after each deploy.
+      - run: sed -i "s/VERSION = 'local'/VERSION = '$GITHUB_SHA'/" _site/sw.js
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

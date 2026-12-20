@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; connect-src https://routewise-backend-esdi.onrender.com http://localhost:3000; base-uri 'none'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; connect-src https://routewise-backend-esdi.onrender.com http://localhost:3000; worker-src 'self'; base-uri 'none'; form-action 'self'">
     <title>RouteWise: tro-tro, taxi and bus fares in Accra</title>
     <meta name="description" content="Look up tro-tro, shared taxi and bus fares in Accra, with travel times and peak-hour notes from commuters.">
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
@@ -44,12 +44,16 @@
     <link rel="modulepreload" href="js/ui/statusPanel.js">
     <link rel="modulepreload" href="js/landing/hero.js">
     <link rel="modulepreload" href="js/api/reports.js">
+    <link rel="modulepreload" href="js/state/delays.js">
     <link rel="modulepreload" href="js/ui/reportList.js">
+    <link rel="modulepreload" href="js/ui/reportBadge.js">
     <link rel="modulepreload" href="js/ui/skeleton.js">
     <link rel="modulepreload" href="js/ui/ticket.js">
     <link rel="modulepreload" href="js/ui/saveButton.js">
     <link rel="modulepreload" href="js/state/savedRoutes.js">
     <link rel="modulepreload" href="js/api/me.js">
+    <link rel="modulepreload" href="js/state/memberList.js">
+    <link rel="modulepreload" href="js/ui/memberToggle.js">
     <link rel="modulepreload" href="js/landing/journeySearch.js">
     <link rel="modulepreload" href="js/ui/formField.js">
     <link rel="modulepreload" href="js/landing/network.js">
