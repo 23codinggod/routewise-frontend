@@ -20,7 +20,7 @@ Render's free tier sleeps after 15 minutes without visitors, so the first visit 
 
 ## Feature checklist
 
-Ticked items work on the website. The others work in the API, and their pages are still to be built.
+Every item works on the website.
 
 **1. Commuter accounts and saved routes**
 - [x] User registration and login
@@ -41,11 +41,11 @@ Ticked items work on the website. The others work in the API, and their pages ar
 - [x] Bookmark guide entries
 
 **4. Admin route verification and analytics**
-- [ ] Admin actions restricted to an admin role
-- [ ] Approve, edit or remove route entries
-- [ ] Flag inaccurate reports
-- [ ] Manage guide entries
-- [ ] Summary statistics
+- [x] Admin actions restricted to an admin role
+- [x] Approve, edit or remove route entries
+- [x] Flag inaccurate reports
+- [x] Manage guide entries
+- [x] Summary statistics
 
 ## Run it locally
 
