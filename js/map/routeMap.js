@@ -5,7 +5,7 @@ import { loadLeaflet } from './loadLeaflet.js';
 
 const TILE_CREDIT = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 const ACCRA = [5.62, -0.2];
-const PIN_SIZE = 44;
+const PIN_SIZE = 32;
 
 const hasCoordinates = (area) => area.latitude !== null;
 const position = (area) => [area.latitude, area.longitude];
@@ -68,7 +68,7 @@ export function createRouteMap(container, signal) {
       }).bindPopup(placePopup(place), { minWidth: 220, maxHeight: 240 }).addTo(layer);
     }
     map.fitBounds(routes.flatMap((route) => [position(route.origin), position(route.destination)]),
-      { padding: [36, 36], maxZoom: 14, animate: false });
+      { padding: [20, 20], maxZoom: 14, animate: false });
   }
 
   const visibility = new IntersectionObserver((entries) => {

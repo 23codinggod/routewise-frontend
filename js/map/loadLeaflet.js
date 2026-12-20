@@ -5,7 +5,8 @@ let leaflet = null;
 
 function loadStyles() {
   return new Promise((resolve, reject) => {
-    document.head.append(h('link', {
+    // First in the page, so the site's own map styles win over Leaflet's.
+    document.head.prepend(h('link', {
       rel: 'stylesheet', href: new URL('leaflet.css', FOLDER), onload: resolve, onerror: reject,
     }));
   });

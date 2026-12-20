@@ -22,7 +22,7 @@
 .map-line { stroke: var(--text); stroke-opacity: 0.45; stroke-width: 3; }
 .map-line--active { stroke: var(--yellow); stroke-opacity: 1; stroke-width: 7; }
 
-/* The pin is drawn small inside a target that is large enough for a thumb */
+/* The pin is drawn small inside a larger target that is easier to press */
 .map-panel .map-pin { display: grid; place-items: center; }
 .map-pin::before {
   content: "";
