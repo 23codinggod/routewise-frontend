@@ -23,3 +23,15 @@ export function unsaveRoute(routeId) {
 export async function getContributions() {
   return (await request('GET', '/me/routes')).routes;
 }
+
+export async function getBookmarks() {
+  return (await request('GET', '/me/bookmarks')).entries;
+}
+
+export function bookmarkEntry(entryId) {
+  return request('PUT', `/me/bookmarks/${entryId}`);
+}
+
+export function removeBookmark(entryId) {
+  return request('DELETE', `/me/bookmarks/${entryId}`);
+}
