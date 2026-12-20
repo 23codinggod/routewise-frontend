@@ -7,9 +7,10 @@ test.beforeEach(({ isMobile }) => {
 
 test('form fields are large enough that iOS does not zoom in on them', async ({ page }) => {
   await logInAs(page);
-  for (const address of ['#/', '#/routes', '#/profile', '#/contribute']) {
+  for (const address of ['#/', '#/routes', '#/profile', '#/contribute', '#/delays', '#/guide', '#/routes/1']) {
     await page.goto(address);
     if (address === '#/profile') await page.getByRole('button', { name: 'Edit profile' }).click();
+    if (address === '#/routes/1') await page.getByRole('button', { name: 'Report a delay' }).click();
     await page.waitForLoadState('networkidle');
     const fields = page.locator('input:not([type=radio], [type=checkbox], [type=range]), select, textarea');
     const findSmallest = () => fields.evaluateAll((elements) => (elements.length === 0 ? 0

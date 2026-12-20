@@ -41,7 +41,7 @@ async function findBrokenIcons(page, area = page.locator('body')) {
   return broken;
 }
 
-for (const address of ['#/', '#/login', '#/routes', '#/routes/1']) {
+for (const address of ['#/', '#/login', '#/routes', '#/routes/1', '#/delays', '#/guide', '#/guide/8']) {
   test(`every icon on ${address} is drawn`, async ({ page }) => {
     await page.goto(address);
     await page.waitForLoadState('networkidle');
@@ -49,7 +49,7 @@ for (const address of ['#/', '#/login', '#/routes', '#/routes/1']) {
   });
 }
 
-for (const address of ['#/routes', '#/saved', '#/contribute', '#/contributions']) {
+for (const address of ['#/routes', '#/saved', '#/contribute', '#/contributions', '#/guide', '#/guide/9', '#/bookmarks']) {
   test(`every icon on ${address} is drawn when logged in`, async ({ page }) => {
     await logInAs(page);
     await page.goto(address);
@@ -58,15 +58,33 @@ for (const address of ['#/routes', '#/saved', '#/contribute', '#/contributions']
   });
 }
 
+test('every icon in the report form is drawn', async ({ page }) => {
+  await logInAs(page);
+  await page.goto('#/routes/1');
+  await page.getByRole('button', { name: 'Report a delay' }).click();
+  expect(await findBrokenIcons(page, page.locator('.report-form'))).toEqual([]);
+});
+
+test('the icon for a guide category added later is drawn', async ({ page }) => {
+  const category = { slug: 'night', name: 'At night' };
+  await page.route('http://localhost:3000/api/guide/categories', (route) =>
+    route.fulfill({ json: { categories: [category] } }));
+  await page.route('http://localhost:3000/api/guide/entries', (route) =>
+    route.fulfill({ json: { entries: [{ id: 1, title: 'Wait in the light', body: 'Choose a lit stop.', category }] } }));
+  await page.goto('#/guide');
+  await expect(page.locator('use[href$="#book"]')).toHaveCount(1);
+  expect(await findBrokenIcons(page, page.getByRole('main'))).toEqual([]);
+});
+
 test('every icon in the menu is drawn', async ({ page, viewport }) => {
-  test.skip(viewport.width >= 960, 'Wide screens have no menu');
+  test.skip(viewport.width >= 1040, 'Wide screens have no menu');
   await page.goto('#/routes');
   await page.getByRole('button', { name: 'Open menu' }).click();
   expect(await findBrokenIcons(page, page.getByRole('dialog'))).toEqual([]);
 });
 
 test('the header shows the theme and menu buttons at the right edge', async ({ page, viewport }) => {
-  test.skip(viewport.width >= 960, 'Wide screens show the links directly');
+  test.skip(viewport.width >= 1040, 'Wide screens show the links directly');
   await page.goto('#/routes');
   const theme = page.locator('.site-header__bar .theme-toggle');
   const menu = page.getByRole('button', { name: 'Open menu' });

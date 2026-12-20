@@ -1,8 +1,10 @@
 import { expect, expectAccessible, expectNoSidewaysScroll, logInAs, test } from './helpers.js';
 
-const PAGES = ['#/', '#/login', '#/register', '#/routes', '#/routes?origin=nowhere', '#/routes/1', '#/nowhere'];
-const MEMBER_PAGES = ['#/', '#/routes', '#/routes/1', '#/profile', '#/saved', '#/contribute', '#/contributions'];
-const CONTROLS = 'button, input, select, textarea, summary, nav a, a.button, .back-link, .site-footer a';
+const PAGES = ['#/', '#/login', '#/register', '#/routes', '#/routes?origin=nowhere', '#/routes/1', '#/delays',
+  '#/delays?type=queue&route=1', '#/guide', '#/guide?search=helicopter', '#/guide/8', '#/guide/999', '#/nowhere'];
+const MEMBER_PAGES = ['#/', '#/routes', '#/routes/1', '#/profile', '#/saved', '#/contribute', '#/contributions',
+  '#/guide', '#/guide/9', '#/bookmarks'];
+const CONTROLS = 'button, input, select, textarea, summary, nav a, a.button, .back-link, .site-footer a, .guide-entry__more a';
 
 // Links inside a sentence are allowed to be smaller, so only controls that stand alone are listed.
 async function findSmallTargets(page) {
@@ -13,15 +15,19 @@ async function findSmallTargets(page) {
     .map(({ name, box }) => `${name} ${Math.round(box.width)}x${Math.round(box.height)}`));
 }
 
+async function checkWhatIsShown(page) {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expectNoSidewaysScroll(page);
+  expect(await findSmallTargets(page), 'controls that are hard to tap').toEqual([]);
+  await expectAccessible(page);
+}
+
 async function checkPage(page, address) {
   await page.goto(address);
   await page.waitForLoadState('networkidle');
   await page.evaluate(() => document.querySelector('.network__canvas')?.scrollIntoView());
   await page.waitForTimeout(500);
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expectNoSidewaysScroll(page);
-  expect(await findSmallTargets(page), 'controls that are hard to tap').toEqual([]);
-  await expectAccessible(page);
+  await checkWhatIsShown(page);
 }
 
 for (const address of PAGES) {
@@ -51,7 +57,7 @@ test('the theme button changes the colours and the choice is remembered', async 
 });
 
 test('the menu opens, traps focus and closes with Escape', async ({ page, viewport }) => {
-  test.skip(viewport.width >= 960, 'Wide screens show the links directly');
+  test.skip(viewport.width >= 1040, 'Wide screens show the links directly');
   await page.goto('');
   await page.getByRole('button', { name: 'Open menu' }).click();
   const menu = page.getByRole('dialog', { name: 'Menu' });
@@ -102,12 +108,59 @@ test('a failed request can be tried again', async ({ page }) => {
   await expect(page.getByRole('main').getByRole('article')).toHaveCount(10);
 });
 
-test('the only missing files are the photos', async ({ page }) => {
-  const missing = [];
-  page.on('response', (response) => { if (response.status() >= 400) missing.push(new URL(response.url()).pathname); });
-  for (const address of ['#/', '#/login', '#/routes', '#/routes/1']) {
+test('the report form is accessible and fits the screen', async ({ page }) => {
+  await logInAs(page);
+  await page.goto('#/routes/1');
+  await page.getByRole('button', { name: 'Report a delay' }).click();
+  await page.getByRole('button', { name: 'Post report' }).click();
+  await expect(page.getByText('Choose traffic, queue, delay or clear.')).toBeVisible();
+  await checkWhatIsShown(page);
+});
+
+test('the only missing files are the photos, and the console shows no other error', async ({ page }) => {
+  const isPhoto = (url) => /\/assets\/photos\/\w+\.webp$/.test(url);
+  const problems = [];
+  page.on('response', (response) => {
+    if (response.status() >= 400 && !isPhoto(response.url())) problems.push(response.url());
+  });
+  page.on('console', (message) => {
+    if (message.type() === 'error' && !isPhoto(message.location().url)) problems.push(message.text());
+  });
+  for (const address of ['#/', '#/login', '#/routes', '#/routes/1', '#/delays', '#/guide', '#/guide/1']) {
     await page.goto(address);
     await page.waitForLoadState('networkidle');
   }
-  expect(missing.filter((path) => !/\/assets\/photos\/\w+\.webp$/.test(path))).toEqual([]);
+  await logInAs(page);
+  await page.reload();
+  for (const address of ['#/routes/1', '#/guide', '#/bookmarks']) {
+    await page.goto(address);
+    await page.waitForLoadState('networkidle');
+  }
+  expect(problems).toEqual([]);
+});
+
+for (const width of [1039, 1040]) {
+  test(`the header of a logged-in commuter fits at ${width}px`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Only for screens that can have this width');
+    await logInAs(page);
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('#/guide');
+    await expectNoSidewaysScroll(page);
+    const links = page.getByRole('navigation', { name: 'Main' }).getByRole('link');
+    await expect(links).toHaveCount(width >= 1040 ? 5 : 0);
+    const heights = await links.evaluateAll((elements) => elements.map((element) => element.offsetHeight));
+    expect(heights.filter((height) => height > 44), 'links that wrap').toEqual([]);
+  });
+}
+
+test('the phone menu shows every link and the account buttons without scrolling', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Only for phones');
+  await logInAs(page);
+  await page.goto('#/guide');
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  const menu = page.getByRole('dialog', { name: 'Menu' });
+  for (const name of ['Live delays', 'Guide', 'My bookmarks', 'My contributions', 'Profile']) {
+    await expect(menu.getByRole('link', { name, exact: true })).toBeInViewport({ ratio: 1 });
+  }
+  await expect(menu.getByRole('button', { name: 'Log out' })).toBeInViewport({ ratio: 1 });
 });
