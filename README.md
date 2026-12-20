@@ -120,8 +120,6 @@ The text that describes each photo to blind visitors is the `alt` value next to 
 | Claude Code (Claude Opus 5.5) | Wrote the admin pages: access, overview with the hour chart, checking routes and reports, and the guide editor | Wrote the brief, chose the design, kept flagged reports hidden, and approved the plan. _Student to add what they checked_ |
 | Claude Code (Claude Opus 5.5) | Wrote the browser tests and the deploy workflow | _Student to fill in_ |
 
-The session-by-session record is in [AI_LOG.md](AI_LOG.md).
-
 ### Personal reflection
 
 > **TODO (student):** write 2 to 3 sentences, in your own words, about a bug or design choice you resolved yourself.
