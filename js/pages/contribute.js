@@ -1,51 +1,18 @@
 import { contributeRoute } from '../api/routes.js';
 import { h } from '../ui/dom.js';
-import { createForm } from '../ui/form.js';
-import { areaField, choiceField, textAreaField, textField } from '../ui/formField.js';
-import { MODES } from '../ui/format.js';
 import { photoSlot } from '../ui/photoSlot.js';
+import { routeForm } from '../ui/routeForm.js';
 import { contributionTicket } from '../ui/ticket.js';
-import { routeRules } from '../validation/rules.js';
-
-function routeForm(onAdded) {
-  return createForm({
-    fields: [
-      areaField({ name: 'origin', label: 'From', hint: 'The station or stop where the car loads.' }),
-      areaField({ name: 'destination', label: 'To' }),
-      choiceField({
-        name: 'mode',
-        legend: 'Type of car',
-        options: MODES.map((mode) => ({ ...mode, icon: mode.value })),
-      }),
-      textField({
-        name: 'fareGhs', label: 'Usual fare', prefix: 'GH₵', type: 'number', inputmode: 'decimal', min: 0, step: 'any',
-      }),
-      textField({
-        name: 'travelMinutes', label: 'Usual travel time in minutes', type: 'number', inputmode: 'numeric', min: 1,
-      }),
-      textAreaField({
-        name: 'peakNote',
-        label: 'What happens at peak hours?',
-        hint: 'Say where it slows down and at what time.',
-        maxlength: 500,
-      }),
-    ],
-    rules: routeRules,
-    submitLabel: 'Send for review',
-    busyLabel: 'Sending',
-    async onSubmit(values) {
-      onAdded(await contributeRoute({
-        ...values, fareGhs: Number(values.fareGhs), travelMinutes: Number(values.travelMinutes),
-      }));
-    },
-  });
-}
 
 export function render() {
   const content = h('div', { class: 'contribute__form' });
 
   function showForm() {
-    content.replaceChildren(routeForm(showAdded));
+    content.replaceChildren(routeForm({
+      submitLabel: 'Send for review',
+      busyLabel: 'Sending',
+      onSubmit: async (route) => showAdded(await contributeRoute(route)),
+    }));
   }
 
   function showAdded(route) {
