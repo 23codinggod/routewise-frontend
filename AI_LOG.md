@@ -52,3 +52,34 @@ A running record of what AI tools did in this repository. Sessions 1 to 3 built 
 
 **Still to be checked by the student**
 - The header, the menu and the bottom edge on a real iPhone. The test browser cannot imitate the notch.
+
+## Session 6: delay reports and safety guide (December 2026)
+
+**Tool:** Claude Code (Claude Opus 5.5)
+
+**What Claude did**
+- Compared the student's brief with the code before planning, and listed four points where they differed.
+- Planned and wrote the report form, the Live delays page, the red badge on tickets, the guide, the bookmarks page, the offline guide, the new links and icons, and tests for each.
+- Moved the saved route logic into shared files, because bookmarks work the same way.
+- Found and fixed these problems while testing:
+  - A report of 2 hours and 40 minutes ago said "3 hr ago" while it was still marked "Current".
+  - With seven links, the account buttons no longer fitted in the phone menu.
+  - The tests had been running through an editor's Live Server, which adds its own script to the page. They now start their own server on port 5600.
+  - Entries left over from the API tests showed up in the guide. The test database is now emptied before each run.
+
+**How it works**
+- **Delay reports.** `routeReports.js` shows the latest five reports of a route and the button that opens `reportForm.js`. The API answers with the finished report, so it is put on top of the list without loading anything again. Minutes are optional on the website, but the API wants a number, so an empty field is sent as 0 and shown as "Queue" without minutes.
+- **What counts as delayed.** `state/delays.js` holds the rule in one place: the newest report of a route is under 3 hours old and is not "clear". The diagram, the tickets and the "Current" label all ask that file.
+- **Live delays page.** `pages/delays.js` loads the latest 100 reports, which is the most the API gives. The API filters by route, and the page itself filters by type. Both choices are kept in the address.
+- **Guide.** The whole guide is one small answer, so `pages/guide.js` loads it once and filters it on the device. The topic and the search are kept in the address. Each entry has its own page, such as `#/guide/3`.
+- **Bookmarks.** `state/memberList.js` is a list that belongs to the logged-in user. Saved routes and bookmarks are two such lists. `ui/memberToggle.js` is the button that adds or removes one item, and tells every other button on the page.
+- **Offline guide.** `sw.js` is a service worker: a script the browser runs between the site and the network. It stores the site's files and the public guide. It always tries the network first and uses the stored copy only when that fails. It never stores accounts, bookmarks or reports.
+
+**What the student decided**
+- Wrote the brief and the quality rules.
+- Chose the time board for Live delays, separate reading pages for the guide, and the red badge on every ticket.
+- Reviewed and approved the plan.
+
+**Still to be checked by the student**
+- The wording of the form and the guide pages.
+- The offline guide on a real phone: open the site once, switch on flight mode, then open the guide.

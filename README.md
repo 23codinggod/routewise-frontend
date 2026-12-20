@@ -2,7 +2,7 @@
 
 ## Project overview
 
-RouteWise Commute is an urban transit guide for Accra. Commuters can look up tro-tro, shared taxi and bus routes with typical fares, travel times and peak-hour notes, save the routes they take, and add routes that are missing.
+RouteWise Commute is an urban transit guide for Accra. Commuters can look up tro-tro, shared taxi and bus routes with typical fares, travel times and peak-hour notes, save the routes they take, add routes that are missing, report delays, and read a safety and etiquette guide.
 
 This repository holds the website, written in plain HTML, CSS and JavaScript with no framework and no build step. The API is in [routewise-backend](https://github.com/23codinggod/routewise-backend).
 
@@ -71,7 +71,7 @@ npx playwright install chromium webkit
 npm test
 ```
 
-Each test runs as an iPhone (WebKit, the engine of every iPhone browser), an Android phone, a tablet and a desktop, in light and dark. For one of them, run `npx playwright test --project=iphone-light`. To save a picture of every page into `screenshots/`, run `npx playwright test screenshots`.
+The tests serve the site on port 5600, so `npm start` or an editor's own server on port 5500 can keep running. Each test runs as an iPhone (WebKit, the engine of every iPhone browser), an Android phone, a tablet and a desktop, in light and dark. For one of them, run `npx playwright test --project=iphone-light`. To save a picture of every page into `screenshots/`, run `npx playwright test screenshots`.
 
 ## Add your own photos
 
@@ -92,12 +92,13 @@ The text that describes each photo to blind visitors is the `alt` value next to 
 | `css/` | `tokens.css` has every colour, size and space. The other files style one part each |
 | `js/router.js` | Chooses the page from the part of the address after `#` |
 | `js/api/` | Every request to the backend |
-| `js/state/` | The logged-in user and the saved routes |
+| `js/state/` | The logged-in user, saved routes, bookmarks and current delays |
 | `js/ui/` | Shared pieces, such as the ticket and the form fields |
 | `js/validation/` | The same rules as the backend, so mistakes show before sending |
 | `js/diagram/` | The route diagram: layout maths, drawing, movement and interaction |
 | `js/map/` | The Leaflet map |
 | `js/landing/`, `js/pages/` | The pages |
+| `sw.js` | Keeps the safety guide readable offline. New files in `css/` and `js/` must be added to its list, and a test checks that |
 
 ## Credits
 
@@ -113,6 +114,7 @@ The text that describes each photo to blind visitors is the `alt` value next to 
 | Claude Code (Claude Opus 5.5) | Wrote the design system, page shell, landing page, diagram and map | _Student to fill in_ |
 | Claude Code (Claude Opus 5.5) | Fixed the iPhone icons, added iPhone tests, and polished the first load, diagram and map | Found the broken icons on a real iPhone, named the likely cause, and listed the polish to be done |
 | Claude Code (Claude Opus 5.5) | Wrote the account, directory, saved route and contribution pages | _Student to fill in_ |
+| Claude Code (Claude Opus 5.5) | Wrote the delay report form, Live delays page, safety guide, bookmarks and offline guide | Wrote the brief, chose the layout of both pages and the red badge on tickets, and approved the plan. _Student to add what they checked_ |
 | Claude Code (Claude Opus 5.5) | Wrote the browser tests and the deploy workflow | _Student to fill in_ |
 
 The session-by-session record is in [AI_LOG.md](AI_LOG.md).
