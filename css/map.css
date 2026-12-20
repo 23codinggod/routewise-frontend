@@ -1,7 +1,7 @@
 .map-panel {
   /* Leaflet's own layers use large z-index values. This keeps them below the site header. */
   isolation: isolate;
-  height: min(68vh, 560px);
+  height: min(68svh, 560px);
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius-panel);
@@ -11,6 +11,10 @@
 .map-panel--empty { display: grid; place-items: center; padding: var(--space-6); color: var(--muted); text-align: center; }
 
 .map-panel.leaflet-container { background: var(--band); color: var(--text); font-family: var(--font); font-size: 1rem; }
+
+/* Part-step zoom leaves hairlines between the tiles, so each one overlaps the next a little.
+   Leaflet adds the colours of overlapping tiles together, which would make the overlap a bright line. */
+.map-panel img.leaflet-tile { width: 257px !important; height: 257px !important; mix-blend-mode: normal; }
 
 /* The map stays grey so that the routes are the only colour on it */
 .map-panel .leaflet-tile-pane { filter: grayscale(1) contrast(0.92) brightness(1.04); }
@@ -33,7 +37,8 @@
   background: var(--card);
   transition: transform 0.15s;
 }
-.map-pin:hover::before, .map-pin:focus-visible::before { background: var(--yellow); transform: scale(1.35); }
+.map-pin:focus-visible::before { background: var(--yellow); transform: scale(1.35); }
+@media (hover: hover) { .map-pin:hover::before { background: var(--yellow); transform: scale(1.35); } }
 
 .map-panel .leaflet-popup-content-wrapper, .map-panel .leaflet-popup-tip {
   background: var(--card);
@@ -61,6 +66,24 @@
 
 .map-panel .leaflet-bar { border: 1px solid var(--line); border-radius: var(--radius-field); overflow: hidden; }
 .map-panel .leaflet-bar a { width: 44px; height: 44px; background: var(--card); border-color: var(--line); color: var(--text); line-height: 44px; }
-.map-panel .leaflet-bar a:hover { background: var(--soft); }
+@media (hover: hover) { .map-panel .leaflet-bar a:hover { background: var(--soft); } }
 .map-panel .leaflet-control-attribution { background: var(--card); color: var(--muted); font-size: 0.75rem; }
 .map-panel .leaflet-control-attribution a { color: var(--text); text-decoration: underline; }
+
+.map-hint { display: none; }
+@media (hover: none) {
+  .map-hint {
+    position: absolute;
+    z-index: 1000;
+    top: 12px;
+    right: 12px;
+    display: block;
+    padding: 8px 14px;
+    border-radius: var(--radius-pill);
+    background: var(--strong);
+    color: var(--on-strong);
+    font-size: var(--text-label);
+    font-weight: 600;
+    pointer-events: none;
+  }
+}

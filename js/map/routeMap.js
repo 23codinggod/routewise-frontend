@@ -6,6 +6,7 @@ import { loadLeaflet } from './loadLeaflet.js';
 const TILE_CREDIT = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 const ACCRA = [5.62, -0.2];
 const PIN_SIZE = 32;
+const isTouchScreen = matchMedia('(hover: none)').matches;
 
 const hasCoordinates = (area) => area.latitude !== null;
 const position = (area) => [area.latitude, area.longitude];
@@ -38,20 +39,51 @@ function placePopup({ area, routes }) {
 export function createRouteMap(container, signal) {
   let drawing = null;
   let routes = [];
+  let isFitting = true;
 
   async function start() {
     const L = await loadLeaflet();
     if (signal.aborted) return;
 
-    const map = L.map(container, { scrollWheelZoom: false }).setView(ACCRA, 11);
+    const map = L.map(container, {
+      scrollWheelZoom: false,
+      zoomSnap: 0.1,
+      // On a touch screen one finger scrolls the page. Two fingers still move and zoom the map.
+      dragging: !isTouchScreen,
+    }).setView(ACCRA, 11);
+    map.on('dragstart', stopFitting);
+    container.addEventListener('touchmove', (event) => { if (event.touches.length > 1) stopFitting(); }, { passive: true });
+    container.querySelector('.leaflet-control-zoom').addEventListener('click', stopFitting);
+    container.append(h('p', { class: 'map-hint' }, 'Use two fingers to move the map'));
     L.tileLayer(MAP_TILE_URL, { maxZoom: 17, minZoom: 9, attribution: TILE_CREDIT }).addTo(map);
     drawing = { L, map, layer: L.layerGroup().addTo(map), lines: new Map() };
-    signal.addEventListener('abort', () => map.remove());
     draw();
+
+    const resizing = new ResizeObserver(() => requestAnimationFrame(fit));
+    resizing.observe(container);
+    signal.addEventListener('abort', () => {
+      resizing.disconnect();
+      map.remove();
+      drawing = null;
+    });
+  }
+
+  function stopFitting() {
+    isFitting = false;
+    container.querySelector('.map-hint')?.remove();
+  }
+
+  // Shows every point, until the person moves the map themselves.
+  function fit() {
+    if (!drawing || container.clientWidth === 0) return;
+    drawing.map.invalidateSize({ animate: false });
+    if (!isFitting || routes.length === 0) return;
+    drawing.map.fitBounds(routes.flatMap((route) => [position(route.origin), position(route.destination)]),
+      { padding: [PIN_SIZE, PIN_SIZE], maxZoom: 14, animate: false });
   }
 
   function draw() {
-    const { L, map, layer, lines } = drawing;
+    const { L, layer, lines } = drawing;
     layer.clearLayers();
     lines.clear();
     if (routes.length === 0) return;
@@ -67,8 +99,7 @@ export function createRouteMap(container, signal) {
         icon: L.divIcon({ className: 'map-pin', iconSize: [PIN_SIZE, PIN_SIZE] }),
       }).bindPopup(placePopup(place), { minWidth: 220, maxHeight: 240 }).addTo(layer);
     }
-    map.fitBounds(routes.flatMap((route) => [position(route.origin), position(route.destination)]),
-      { padding: [20, 20], maxZoom: 14, animate: false });
+    fit();
   }
 
   const visibility = new IntersectionObserver((entries) => {
@@ -82,6 +113,7 @@ export function createRouteMap(container, signal) {
   return {
     show(nextRoutes) {
       routes = drawable(nextRoutes);
+      isFitting = true;
       if (drawing) draw();
     },
     highlight(routeId) {
@@ -89,11 +121,6 @@ export function createRouteMap(container, signal) {
         line.getElement()?.classList.toggle('map-line--active', id === routeId);
         if (id === routeId) line.bringToFront();
       }
-    },
-    refreshSize() {
-      if (!drawing) return;
-      drawing.map.invalidateSize();
-      draw();
     },
   };
 }

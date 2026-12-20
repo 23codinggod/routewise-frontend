@@ -72,6 +72,36 @@ test('the map shows each place and its routes', async ({ page, viewport }) => {
   await expect(page.getByRole('heading', { name: 'Kaneshie to Kasoa' })).toBeVisible();
 });
 
+test('the map opens with every place in view', async ({ page, viewport }) => {
+  await page.goto('#/routes');
+  if (viewport.width < 900) await page.getByRole('radio', { name: 'Map' }).check();
+  await expect(page.locator('.map-pin')).toHaveCount(18);
+  const outside = () => page.evaluate(() => {
+    const map = document.querySelector('.map-panel .leaflet-container, .map-panel.leaflet-container')
+      .getBoundingClientRect();
+    return [...document.querySelectorAll('.map-pin')].filter((pin) => {
+      const { left, right, top, bottom } = pin.getBoundingClientRect();
+      return left < map.left || right > map.right || top < map.top || bottom > map.bottom;
+    }).map((pin) => pin.title);
+  });
+  await expect.poll(outside).toEqual([]);
+
+  if (viewport.width >= 900) {
+    const map = await page.locator('.leaflet-container').boundingBox();
+    expect(map.y + map.height, 'bottom of the map').toBeLessThanOrEqual(viewport.height);
+  }
+});
+
+test('on a touch screen one finger scrolls past the map', async ({ page, viewport, hasTouch }) => {
+  test.skip(!hasTouch || viewport.width >= 900, 'Only for phones and tablets');
+  await page.goto('#/routes');
+  await page.getByRole('radio', { name: 'Map' }).check();
+  const map = page.locator('.leaflet-container');
+  await expect(map).toHaveCSS('touch-action', 'pan-x pan-y');
+  await expect(map).not.toHaveClass(/leaflet-touch-drag/);
+  await expect(page.getByText('Use two fingers to move the map')).toBeVisible();
+});
+
 test('the phone list does not download the map', async ({ page, viewport }) => {
   test.skip(viewport.width >= 900, 'The map is always visible on wide screens');
   const downloads = [];

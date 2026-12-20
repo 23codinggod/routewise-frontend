@@ -182,14 +182,13 @@ export function render({ query, signal }) {
   viewSwitch.element.classList.add('view-switch');
   viewSwitch.element.addEventListener('change', () => {
     results.dataset.view = viewSwitch.getValue();
-    map.refreshSize();
   });
 
   search();
 
   return {
     title: 'Find a route',
-    element: h('div', { class: 'container page' },
+    element: h('div', { class: 'container page page--directory' },
       h('div', { class: 'page-header' },
         h('h1', {}, 'Find a route')),
       form,
