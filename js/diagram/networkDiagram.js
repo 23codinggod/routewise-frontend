@@ -50,7 +50,7 @@ export function createNetworkDiagram(container, { routes, delayedRouteIds, onSto
     if (width === 0 || width === drawnWidth) return;
     drawnWidth = width;
 
-    const height = width < NARROW_WIDTH ? Math.max(620, width * 1.7) : Math.min(660, Math.max(560, width * 0.66));
+    const height = width < NARROW_WIDTH ? Math.max(760, width * 2) : Math.min(660, Math.max(560, width * 0.66));
     traffic?.stop();
     parts = drawNetwork(layOutNetwork(routes, { width, height }), { width, height, delayedRouteIds });
     container.replaceChildren(parts.drawing);
@@ -68,11 +68,12 @@ export function createNetworkDiagram(container, { routes, delayedRouteIds, onSto
     updateTraffic();
   }
 
-  const resizing = new ResizeObserver(draw);
-  const visibility = new IntersectionObserver(([entry]) => {
-    isOnScreen = entry.isIntersecting;
+  const resizing = new ResizeObserver(() => requestAnimationFrame(draw));
+  const visibility = new IntersectionObserver((entries) => {
+    // A fast scroll delivers several measurements at once. The last one is the newest.
+    isOnScreen = entries.at(-1).isIntersecting;
     // Starts the one-time drawing animation the first time it is seen.
-    if (entry.intersectionRatio >= 0.25) container.classList.add('is-drawn');
+    if (entries.some((entry) => entry.intersectionRatio >= 0.25)) container.classList.add('is-drawn');
     updateTraffic();
   }, { threshold: [0, 0.25] });
 

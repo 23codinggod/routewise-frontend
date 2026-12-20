@@ -25,6 +25,14 @@ function drawStop(stop) {
   },
   svg('circle', { class: 'network-stop__target', cx: stop.x, cy: stop.y, r: TOUCH_RADIUS }),
   svg('circle', { class: 'network-stop__ring', cx: stop.x, cy: stop.y, r: stop.radius }),
+  // Narrow screens leave some lines no way around a name. The line then stops at each side of it.
+  label.isCrossed && svg('rect', {
+    class: 'network-stop__plate',
+    x: label.left,
+    y: label.top,
+    width: label.right - label.left,
+    height: label.bottom - label.top,
+  }),
   svg('text', { class: 'network-stop__name', x: label.x, y: label.y + TEXT_DROP, 'text-anchor': label.anchor },
     stop.name));
 }

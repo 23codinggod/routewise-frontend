@@ -29,6 +29,39 @@ test('choosing a stop in the diagram lists its routes', async ({ page }) => {
   await expect(board.getByRole('heading', { name: 'Circle' })).toBeVisible();
 });
 
+test('no line or car is drawn over the name of a stop', async ({ page, viewport }) => {
+  await page.goto('');
+  await expect(page.locator('.network-stop')).toHaveCount(18);
+  const covered = await page.evaluate(() => {
+    const strokes = [...document.querySelectorAll('.network-line__stroke')];
+    const points = strokes.flatMap((stroke) =>
+      Array.from({ length: 400 }, (_, i) => stroke.getPointAtLength((stroke.getTotalLength() * i) / 399)));
+    return [...document.querySelectorAll('.network-stop')].map((stop) => {
+      const name = stop.querySelector('.network-stop__name');
+      const box = name.getBBox();
+      return {
+        name: name.textContent,
+        isCovered: points.some(({ x, y }) =>
+          x > box.x && x < box.x + box.width && y > box.y && y < box.y + box.height),
+        hasPlate: stop.querySelector('.network-stop__plate') !== null,
+      };
+    }).filter(({ isCovered }) => isCovered);
+  });
+  // Phones have too little room to lead every line around every name, so a plate hides the line there.
+  if (viewport.width < 640) expect(covered.filter(({ hasPlate }) => !hasPlate)).toEqual([]);
+  else expect(covered).toEqual([]);
+});
+
+test('the tickets fill the panel beside the reports', async ({ page, viewport }) => {
+  test.skip(viewport.width < 960, 'Narrow screens stack the two');
+  await page.goto('');
+  await expect(page.locator('.preview .ticket')).toHaveCount(4);
+  await expect(page.locator('.preview .report').first()).toBeVisible();
+  const bottomOf = (selector) => page.locator(selector).last().evaluate((element) =>
+    element.getBoundingClientRect().bottom);
+  expect(Math.abs(await bottomOf('.preview .ticket') - await bottomOf('.preview .report'))).toBeLessThan(40);
+});
+
 test('the diagram can be filtered by mode and paused', async ({ page }) => {
   await page.goto('');
   await page.locator('.network').getByRole('radio', { name: 'Bus' }).check();
