@@ -14,11 +14,14 @@ export default defineConfig({
   workers: 3,
   reporter: 'list',
   use: { baseURL: SITE, trace: 'retain-on-failure' },
-  projects: Object.entries(SCREENS).flatMap(([screen, viewport]) =>
+  projects: [
+    { name: 'layout', testMatch: 'layout.unit.js' },
+    ...Object.entries(SCREENS).flatMap(([screen, viewport]) =>
     ['light', 'dark'].map((colorScheme) => ({
       name: `${screen}-${colorScheme}`,
       use: { viewport, colorScheme, hasTouch: screen !== 'desktop' },
     }))),
+  ],
   webServer: [
     // Never reused: a server someone already started could be on the main database.
     {
