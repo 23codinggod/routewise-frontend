@@ -6,10 +6,18 @@ import { icon } from './icon.js';
 import { themeToggle } from './themeToggle.js';
 import { showToast } from './toast.js';
 
-const PUBLIC_LINKS = [{ href: '#/routes', label: 'Find a route' }];
+const PUBLIC_LINKS = [
+  { href: '#/routes', label: 'Find a route' },
+  { href: '#/delays', label: 'Live delays' },
+  { href: '#/guide', label: 'Guide' },
+];
 const MEMBER_LINKS = [
   { href: '#/saved', label: 'Saved routes' },
   { href: '#/contribute', label: 'Add a route' },
+];
+// The desktop bar has no room for these. The footer lists them too.
+const MENU_ONLY_LINKS = [
+  { href: '#/bookmarks', label: 'My bookmarks' },
   { href: '#/contributions', label: 'My contributions' },
 ];
 
@@ -61,12 +69,13 @@ export function mountNav(header) {
 
   function showLinks() {
     const currentPath = location.hash.split('?')[0];
-    const links = getUser() ? [...PUBLIC_LINKS, ...MEMBER_LINKS] : PUBLIC_LINKS;
+    const barLinks = [...PUBLIC_LINKS, ...(getUser() ? MEMBER_LINKS : [])];
+    const allLinks = [...barLinks, ...(getUser() ? MENU_ONLY_LINKS : [])];
     const link = ({ href, label }, ...extra) =>
       h('a', { href, 'aria-current': href === currentPath && 'page' }, label, ...extra);
 
-    nav.replaceChildren(...links.map((item) => link(item)));
-    menuLinks.replaceChildren(...links.map((item) => link(item, icon('arrow-right'))));
+    nav.replaceChildren(...barLinks.map((item) => link(item)));
+    menuLinks.replaceChildren(...allLinks.map((item) => link(item, icon('arrow-right'))));
     account.replaceChildren(...accountButtons());
     menuAccount.replaceChildren(...accountButtons());
   }
@@ -80,7 +89,7 @@ export function mountNav(header) {
   menu.addEventListener('click', (event) => {
     if (event.target.closest('a, .menu__account button')) menu.close();
   });
-  matchMedia('(min-width: 960px)').addEventListener('change', () => menu.close());
+  matchMedia('(min-width: 1040px)').addEventListener('change', () => menu.close());
 
   onSessionChange(showLinks);
   window.addEventListener('hashchange', () => {

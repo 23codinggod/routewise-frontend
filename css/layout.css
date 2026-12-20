@@ -44,7 +44,7 @@
 .site-header__account { display: none; gap: var(--space-2); }
 .site-header__account .button { min-height: 44px; padding-inline: 20px; }
 
-@media (min-width: 960px) {
+@media (min-width: 1040px) {
   .site-nav { display: flex; margin-left: var(--space-5); }
   .site-header__account { display: flex; }
   .menu-button { display: none; }
@@ -65,14 +65,14 @@
 .menu:focus { outline: none; }
 .menu[open] { display: flex; flex-direction: column; }
 .menu__bar { display: flex; align-items: center; justify-content: space-between; min-height: var(--header-height); }
-.menu__links { flex: 1; padding-block: var(--space-5); }
+.menu__links { flex: 1; padding-block: var(--space-3) var(--space-5); }
 .menu__links a {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-block: 18px;
+  padding-block: 10px;
   border-bottom: 1px solid var(--line);
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   font-weight: 700;
   letter-spacing: -0.035em;
   text-decoration: none;

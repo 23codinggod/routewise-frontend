@@ -15,11 +15,13 @@ export function mountFooter(footer) {
     links.replaceChildren(
       linkGroup('Routes', [
         ['#/routes', 'Find a route'],
+        ['#/delays', 'Live delays'],
+        ['#/guide', 'Safety guide'],
         ['#/contribute', 'Add a route'],
         ['#/saved', 'Saved routes'],
       ]),
       linkGroup('Account', getUser()
-        ? [['#/profile', 'Profile'], ['#/contributions', 'My contributions']]
+        ? [['#/profile', 'Profile'], ['#/bookmarks', 'My bookmarks'], ['#/contributions', 'My contributions']]
         : [['#/login', 'Log in'], ['#/register', 'Create account']]),
     );
   }
