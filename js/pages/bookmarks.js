@@ -1,7 +1,7 @@
 import { bookmarks } from '../state/bookmarks.js';
 import { h } from '../ui/dom.js';
 import { guideCard } from '../ui/guideCard.js';
-import { loadInto } from '../ui/loadInto.js';
+import { showMemberCards } from '../ui/memberCards.js';
 import { statusPanel } from '../ui/statusPanel.js';
 
 function nothingBookmarked() {
@@ -15,14 +15,13 @@ function nothingBookmarked() {
 export function render({ signal }) {
   const list = h('div', { class: 'guide-topic__entries' });
 
-  // As on the saved routes page, an entry removed here stays until you leave, so it is easy to undo.
-  loadInto(list, {
+  showMemberCards(list, {
+    list: bookmarks,
     load: bookmarks.load,
     skeleton: () => [h('div', { class: 'skeleton skeleton--report', 'aria-hidden': 'true' })],
-    show: (entries) => (entries.length > 0
-      ? entries.map((entry) =>
-        guideCard(entry, { address: `#/guide/${entry.id}`, heading: 'h2', showCategory: true, signal }))
-      : [nothingBookmarked()]),
+    showCard: (entry) =>
+      guideCard(entry, { address: `#/guide/${entry.id}`, heading: 'h2', showCategory: true, signal }),
+    showEmpty: nothingBookmarked,
     signal,
   });
 

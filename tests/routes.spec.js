@@ -136,9 +136,35 @@ test('a commuter can save a route, see it on the saved page, and remove it', asy
   await page.goto('#/saved');
   await expect(tickets(page)).toHaveCount(1);
   await save.click();
-  await expect(save).toHaveAttribute('aria-pressed', 'false');
+  await expect(tickets(page)).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'No saved routes yet' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'No saved routes yet' })).toBeVisible();
+});
+
+test('removing one saved route keeps the others and moves the focus to the next', async ({ page }) => {
+  await createCommuter(page);
+  await page.goto('#/routes?origin=circle&mode=trotro&maxFare=7');
+  for (const name of ['Circle to Kaneshie', 'Circle to Legon']) {
+    await page.getByRole('button', { name: `Save ${name}` }).click();
+    await expect(page.getByText(`Saved ${name}.`)).toBeVisible();
+  }
+  await page.goto('#/saved');
+  await page.getByRole('button', { name: 'Save Circle to Legon' }).click();
+  await expect(tickets(page)).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Save Circle to Kaneshie' })).toBeFocused();
+});
+
+test('a saved route stays on the page when removing it fails', async ({ page }) => {
+  await createCommuter(page);
+  await page.goto('#/routes/1');
+  await page.getByRole('button', { name: 'Save Circle to Madina' }).click();
+  await expect(page.getByText('Saved Circle to Madina.')).toBeVisible();
+  await page.route('http://localhost:3000/api/me/saved-routes/*', (route) => route.abort());
+  await page.goto('#/saved');
+  await page.getByRole('button', { name: 'Save Circle to Madina' }).click();
+  await expect(page.getByText('We could not reach the RouteWise server.')).toBeVisible();
+  await expect(tickets(page)).toHaveCount(1);
 });
 
 test('a commuter can save from the route page', async ({ page }) => {

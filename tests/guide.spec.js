@@ -62,7 +62,7 @@ test('a commuter can bookmark entries and remove them', async ({ page }) => {
   await page.reload();
   await expect(cards(page)).toHaveCount(2);
   await onCard.click();
-  await expect(onCard).toHaveAttribute('aria-pressed', 'false');
+  await expect(cards(page)).toHaveCount(1);
   await page.reload();
   await expect(cards(page)).toHaveCount(1);
   await expect(cards(page)).toContainText('Sharing a full car');
