@@ -1,3 +1,5 @@
+import { h } from './dom.js';
+
 export const MODES = [
   { value: 'trotro', label: 'Tro-tro' },
   { value: 'shared_taxi', label: 'Shared taxi' },
@@ -10,6 +12,11 @@ export function modeLabel(mode) {
 
 export function formatFare(fareGhs) {
   return fareGhs.toFixed(2);
+}
+
+// For large type, where the currency is set smaller than the amount.
+export function fareWithCurrency(fareGhs) {
+  return [h('span', { class: 'currency' }, 'GH₵'), formatFare(fareGhs)];
 }
 
 export function journeyName(route) {

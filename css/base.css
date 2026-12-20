@@ -57,6 +57,11 @@ img, svg { display: block; max-width: 100%; }
 
 .tabular { font-variant-numeric: tabular-nums; }
 
+.nowrap { white-space: nowrap; }
+
+/* The cedi sign is wide and runs into the figures at large sizes */
+.currency { margin-right: 0.12em; font-size: 0.5em; letter-spacing: 0; }
+
 .visually-hidden {
   position: absolute;
   width: 1px;
