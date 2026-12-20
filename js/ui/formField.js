@@ -34,9 +34,9 @@ export function textField({ name, label, hint, optional, prefix, ...attributes }
     [prefix && h('span', { class: 'field__prefix', 'aria-hidden': 'true' }, prefix), input]);
 }
 
-export function textAreaField({ name, label, hint, ...attributes }) {
+export function textAreaField({ name, label, hint, optional, ...attributes }) {
   const input = h('textarea', { class: 'input', id: name, name, ...attributes });
-  return wrapField({ name, label, hint }, input, [input]);
+  return wrapField({ name, label, hint, optional }, input, [input]);
 }
 
 export function passwordField({ name, label, hint, autocomplete }) {
@@ -53,6 +53,12 @@ export function passwordField({ name, label, hint, autocomplete }) {
   }
 
   return wrapField({ name, label, hint }, input, [input, reveal], 'field__control--password');
+}
+
+export function selectField({ name, label, options, value }) {
+  const input = h('select', { class: 'input', id: name, name }, options.map((option) =>
+    h('option', { value: option.value, selected: option.value === value }, option.label)));
+  return wrapField({ name, label }, input, [input, icon('chevron-down')], 'field__control--select');
 }
 
 // Suggests places the API already knows, but still accepts a new one.

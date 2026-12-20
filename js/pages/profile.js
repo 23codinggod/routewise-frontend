@@ -12,7 +12,7 @@ function detail(label, value) {
 }
 
 function editForm(user, { onSaved, onCancel }) {
-  const form = createForm({
+  return createForm({
     fields: [
       textField({ name: 'fullName', label: 'Your name', autocomplete: 'name', value: user.fullName }),
       areaField({ name: 'homeArea', label: 'Home area', optional: true, value: user.homeArea }),
@@ -21,6 +21,7 @@ function editForm(user, { onSaved, onCancel }) {
     rules: profileRules,
     submitLabel: 'Save changes',
     busyLabel: 'Saving',
+    onCancel,
     async onSubmit({ fullName, homeArea, workArea }) {
       // null tells the API to clear a place that was set before.
       onSaved(await updateProfile({
@@ -28,10 +29,6 @@ function editForm(user, { onSaved, onCancel }) {
       }));
     },
   });
-  form.lastElementChild.classList.add('button-row');
-  form.lastElementChild.append(
-    h('button', { class: 'button button--large', type: 'button', onclick: onCancel }, 'Cancel'));
-  return form;
 }
 
 export function render({ signal }) {

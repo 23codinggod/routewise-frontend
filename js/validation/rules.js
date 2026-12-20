@@ -60,6 +60,14 @@ function peakNote(value) {
   return undefined;
 }
 
+function delayMinutes(value) {
+  if (!value.trim()) return undefined;
+  if (!Number.isInteger(Number(value))) return 'Enter the delay in whole minutes.';
+  if (Number(value) < 0) return 'The delay cannot be negative.';
+  if (Number(value) > 240) return 'The delay can be at most 240 minutes.';
+  return undefined;
+}
+
 export const loginRules = {
   email,
   password: (value) => (value ? undefined : 'Enter your password.'),
@@ -78,4 +86,10 @@ export const routeRules = {
   fareGhs: fare,
   travelMinutes: travelTime,
   peakNote,
+};
+
+export const reportRules = {
+  type: (value) => (value ? undefined : 'Choose traffic, queue, delay or clear.'),
+  delayMinutes,
+  note: (value) => (value.trim().length > 280 ? 'Notes can be at most 280 characters.' : undefined),
 };

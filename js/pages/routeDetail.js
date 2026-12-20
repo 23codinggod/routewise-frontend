@@ -1,5 +1,4 @@
 import { ApiError } from '../api/client.js';
-import { getLatestReports } from '../api/reports.js';
 import { getRoute } from '../api/routes.js';
 import { createRouteMap } from '../map/routeMap.js';
 import { loginAddress } from '../router.js';
@@ -8,7 +7,7 @@ import { h } from '../ui/dom.js';
 import { journeyName } from '../ui/format.js';
 import { icon } from '../ui/icon.js';
 import { loadInto } from '../ui/loadInto.js';
-import { reportList } from '../ui/reportList.js';
+import { routeReports } from '../ui/routeReports.js';
 import { largeTicket } from '../ui/ticket.js';
 
 async function getRouteOrNothing(routeId) {
@@ -25,19 +24,6 @@ function missingRoute() {
     h('div', { class: 'page-header' }, h('h1', {}, 'We could not find this route')),
     h('p', { class: 'lead' }, 'It may have been removed, or it is still waiting for review.'),
   ];
-}
-
-function routeReports(routeId, signal) {
-  const reports = h('div', {});
-  loadInto(reports, {
-    load: () => getLatestReports({ routeId, limit: 5 }),
-    skeleton: () => [h('div', { class: 'skeleton skeleton--report', 'aria-hidden': 'true' })],
-    show: (items) => [items.length > 0
-      ? reportList(items)
-      : h('p', { class: 'muted' }, 'Nobody has reported a delay on this route yet.')],
-    signal,
-  });
-  return reports;
 }
 
 function showRoute(route, signal) {
@@ -60,9 +46,7 @@ function showRoute(route, signal) {
         h('section', {},
           h('h2', {}, 'At peak hours'),
           h('p', { class: 'route-detail__note' }, route.peakNote)),
-        h('section', {},
-          h('h2', {}, 'Latest reports'),
-          routeReports(route.id, signal))),
+        routeReports(route.id, signal)),
       h('div', { class: 'route-detail__side' },
         mapPanel,
         h('p', { class: 'muted small' }, 'The line joins the two places. It is not the exact road.'))),

@@ -3,11 +3,12 @@ import { h } from './dom.js';
 import { icon } from './icon.js';
 
 // rules maps a field name to a function that returns an error message, or undefined when valid.
-export function createForm({ fields, rules, submitLabel, busyLabel, onSubmit }) {
+export function createForm({ fields, rules, submitLabel, busyLabel, onSubmit, onCancel }) {
   const message = h('div', { role: 'alert' });
   const submitButton = h('button', { class: 'button button--primary button--large', type: 'submit' }, submitLabel);
   const form = h('form', { class: 'form', novalidate: true },
-    message, fields.map((field) => field.element), h('div', {}, submitButton));
+    message, fields.map((field) => field.element), h('div', { class: 'button-row' }, submitButton,
+      onCancel && h('button', { class: 'button button--large', type: 'button', onclick: onCancel }, 'Cancel')));
 
   function checkField(field) {
     const error = rules[field.name](field.getValue());
